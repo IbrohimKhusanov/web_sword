@@ -18,12 +18,24 @@ import {
   serviceTranslations,
   storeSettings,
   telegramNotifications,
-  users,
   workSchedules,
 } from '../db/schema.ts';
-import { requireAdmin } from '../middleware/auth.ts';
+import {
+  requireAdmin,
+  setAdminNoStoreHeaders,
+  verifyAdminCsrf,
+} from '../middleware/auth.ts';
 import type { AuthRequest } from '../middleware/auth.ts';
 import { createRateLimiter } from '../middleware/rateLimit.ts';
+import {
+  getAuthConfig,
+  isSecureCookieContext,
+  serializeClearSessionCookie,
+  serializeSessionCookie,
+  signAdminSession,
+  verifyAdminCredentials,
+  withTimeout,
+} from './adminSession.ts';
 import { isLocale, pickTranslation } from '../shared/i18n.ts';
 import type { Locale } from '../shared/i18n.ts';
 import { calculateOrderTotals, OrderPricingError } from '../shared/pricing.ts';
@@ -83,11 +95,6 @@ export function createApiRouter(): Router {
     windowMs: 60_000,
     maxRequests: 12,
     keyPrefix: 'booking',
-  });
-  const adminLimiter = createRateLimiter({
-    windowMs: 60_000,
-    maxRequests: 120,
-    keyPrefix: 'admin',
   });
 
   // Healthcheck
@@ -648,9 +655,83 @@ export function createApiRouter(): Router {
   });
 
   // ===========================================================================
-  // ADMIN ROUTES (Protected by Firebase Auth + Admin role check)
+  // ADMIN AUTHENTICATION (Email + Argon2id + jose HttpOnly cookie)
   // ===========================================================================
-  router.use('/admin', adminLimiter, requireAdmin);
+  router.post(
+    '/admin/login',
+    setAdminNoStoreHeaders,
+    verifyAdminCsrf,
+    async (req: Request, res: Response) => {
+      const configResult = getAuthConfig();
+      if (!configResult.ok) {
+        console.error(
+          `[auth] Missing or invalid environment variable: ${configResult.missingOrInvalidVar}`
+        );
+        res.status(503).json({
+          error: 'Серверная авторизация не настроена. Обратитесь к владельцу сайта.',
+        });
+        return;
+      }
+
+      const rawEmail = typeof req.body?.email === 'string' ? req.body.email : '';
+      const rawPassword = typeof req.body?.password === 'string' ? req.body.password : '';
+      if (!rawEmail.trim() || !rawPassword) {
+        res.status(401).json({ error: 'Неверный email или пароль' });
+        return;
+      }
+
+      try {
+        const valid = await withTimeout(
+          verifyAdminCredentials(rawEmail, rawPassword, configResult.config),
+          10_000,
+          'admin-login-verify'
+        );
+
+        if (!valid) {
+          res.status(401).json({ error: 'Неверный email или пароль' });
+          return;
+        }
+
+        const token = await withTimeout(
+          signAdminSession(configResult.config),
+          5_000,
+          'admin-login-sign'
+        );
+
+        const secure = isSecureCookieContext(req);
+        res.setHeader('Set-Cookie', serializeSessionCookie(token, secure));
+        res.json({
+          ok: true,
+          admin: {
+            email: configResult.config.adminEmail,
+            role: 'ADMIN' as const,
+          },
+        });
+      } catch (error) {
+        console.error(
+          '[auth] Admin login error:',
+          error instanceof Error ? error.message : 'Unknown error'
+        );
+        res.status(500).json({ error: 'Ошибка проверки входа. Попробуйте позже.' });
+      }
+    }
+  );
+
+  router.post(
+    '/admin/logout',
+    setAdminNoStoreHeaders,
+    verifyAdminCsrf,
+    (req: Request, res: Response) => {
+      const secure = isSecureCookieContext(req);
+      res.setHeader('Set-Cookie', serializeClearSessionCookie(secure));
+      res.json({ ok: true });
+    }
+  );
+
+  // ===========================================================================
+  // ADMIN ROUTES (Protected by HttpOnly signed session cookie + CSRF check)
+  // ===========================================================================
+  router.use('/admin', setAdminNoStoreHeaders, requireAdmin, verifyAdminCsrf);
 
   router.get('/admin/me', (req: AuthRequest, res: Response) => {
     res.json({
@@ -1461,46 +1542,6 @@ export function createApiRouter(): Router {
     } catch (error) {
       console.error('Update store settings error:', error);
       res.status(500).json({ error: 'Failed to save store settings.' });
-    }
-  });
-
-  // Admin Staff management (grant/revoke ADMIN role by email)
-  router.get('/admin/staff', async (_req: AuthRequest, res: Response) => {
-    try {
-      const rows = await db.select().from(users).orderBy(asc(users.email));
-      res.json(rows);
-    } catch (error) {
-      console.error('Admin staff fetch error:', error);
-      res.status(500).json({ error: 'Failed to load staff list.' });
-    }
-  });
-
-  router.post('/admin/staff', async (req: AuthRequest, res: Response) => {
-    const email = String(req.body?.email ?? '').trim().toLowerCase();
-    const role = req.body?.role === 'VIEWER' ? 'VIEWER' : 'ADMIN';
-    if (!email || !email.includes('@')) {
-      res.status(400).json({ error: 'Valid email is required.' });
-      return;
-    }
-    try {
-      const [row] = await db
-        .insert(users)
-        .values({
-          uid: `pending:${email}`,
-          email,
-          name: '',
-          role,
-          isActive: true,
-        })
-        .onConflictDoUpdate({
-          target: users.email,
-          set: { role, isActive: true, updatedAt: new Date() },
-        })
-        .returning();
-      res.status(201).json(row);
-    } catch (error) {
-      console.error('Add staff error:', error);
-      res.status(500).json({ error: 'Failed to save staff member.' });
     }
   });
 

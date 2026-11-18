@@ -116,12 +116,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Update <html lang>, localized document.title, and hreflang links dynamically
+  // Update <html lang>, robots meta for admin routes, localized document.title, and hreflang links dynamically
   useEffect(() => {
     document.documentElement.lang = locale;
+
+    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"][data-admin-robots]');
     if (isAdminRoute) {
       document.title = 'SWORD Admin';
+      document.querySelectorAll('link[data-hreflang]').forEach((el) => el.remove());
+      if (!robotsMeta) {
+        robotsMeta = document.createElement('meta');
+        robotsMeta.name = 'robots';
+        robotsMeta.setAttribute('data-admin-robots', 'true');
+        document.head.appendChild(robotsMeta);
+      }
+      robotsMeta.content = 'noindex, nofollow, noarchive';
       return;
+    }
+
+    if (robotsMeta) {
+      robotsMeta.remove();
     }
 
     const titles: Record<Locale, string> = {

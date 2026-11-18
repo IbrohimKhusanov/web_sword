@@ -56,6 +56,11 @@ async function runSeed(): Promise<void> {
       });
     }
 
+    if (process.env.SKIP_DEMO_SEED === 'true') {
+      seededDone = true;
+      return;
+    }
+
     // 2. Ensure weekly schedule exists (demo schedule editable/removable in admin)
     const [{ value: scheduleCount }] = await db.select({ value: count() }).from(workSchedules);
     if (Number(scheduleCount) === 0) {

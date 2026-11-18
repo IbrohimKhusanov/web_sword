@@ -8,7 +8,8 @@ declare global {
 
 export const createPool = () => {
   if (!global._postgresPool) {
-    const useConnectionString = Boolean(process.env.DATABASE_URL && !process.env.SQL_HOST);
+    const databaseUrl = process.env.DATABASE_URL?.trim();
+    const useConnectionString = Boolean(databaseUrl);
     const maxConnections = process.env.VERCEL ? 3 : 10;
     const sslOption =
       process.env.SQL_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
@@ -16,11 +17,11 @@ export const createPool = () => {
     global._postgresPool = new Pool(
       useConnectionString
         ? {
-            connectionString: process.env.DATABASE_URL,
+            connectionString: databaseUrl,
             max: maxConnections,
             idleTimeoutMillis: 10000,
             connectionTimeoutMillis: 15000,
-            ssl: sslOption,
+            ...(sslOption ? { ssl: sslOption } : {}),
           }
         : {
             host: process.env.SQL_HOST,
@@ -31,7 +32,7 @@ export const createPool = () => {
             max: maxConnections,
             idleTimeoutMillis: 10000,
             connectionTimeoutMillis: 15000,
-            ssl: sslOption,
+            ...(sslOption ? { ssl: sslOption } : {}),
           }
     );
 

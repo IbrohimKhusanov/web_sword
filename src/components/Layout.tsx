@@ -125,14 +125,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ))}
             </div>
 
-            <a
-              href="/admin"
-              onClick={(e) => handleLinkClick(e, '/admin')}
-              className="hidden md:inline-block text-xs font-medium text-[#A8ADB3] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              {t.nav.admin}
-            </a>
-
             <button
               type="button"
               onClick={() => setCartDrawerOpen(true)}
@@ -208,13 +200,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   className="hover:text-white transition-colors"
                 >
                   {t.nav.about}
-                </a>
-                <a
-                  href="/admin"
-                  onClick={(e) => handleLinkClick(e, '/admin')}
-                  className="hover:text-white transition-colors"
-                >
-                  {t.nav.admin}
                 </a>
               </div>
             </div>
@@ -370,13 +355,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span>
               © {new Date().getFullYear()} {brandName} · Uzbekistan · UZS
             </span>
-            <a
-              href="/admin"
-              onClick={(e) => handleLinkClick(e, '/admin')}
-              className="hover:text-white transition-colors"
-            >
-              {t.nav.admin}
-            </a>
           </div>
         </div>
       </footer>

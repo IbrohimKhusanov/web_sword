@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import type { AdminUserRecord, StoreSettings, TelegramNotificationRecord } from '../../types/store';
+import type { StoreSettings, TelegramNotificationRecord } from '../../types/store';
 import { adminFetch } from './AdminApi';
 
 export function SettingsStaffTab({ onMutated }: { onMutated: () => void }) {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [notifications, setNotifications] = useState<TelegramNotificationRecord[]>([]);
   const [telegramConfigured, setTelegramConfigured] = useState(false);
-  const [staff, setStaff] = useState<AdminUserRecord[]>([]);
-  const [newAdminEmail, setNewAdminEmail] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -17,17 +15,15 @@ export function SettingsStaffTab({ onMutated }: { onMutated: () => void }) {
     setLoading(true);
     setError(null);
     try {
-      const [st, notif, stf] = await Promise.all([
+      const [st, notif] = await Promise.all([
         adminFetch<StoreSettings>('/api/admin/settings'),
         adminFetch<{ telegramConfigured: boolean; items: TelegramNotificationRecord[] }>(
           '/api/admin/notifications'
         ),
-        adminFetch<AdminUserRecord[]>('/api/admin/staff'),
       ]);
       setSettings(st);
       setTelegramConfigured(notif.telegramConfigured);
       setNotifications(notif.items);
-      setStaff(stf);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load settings');
     } finally {
@@ -53,21 +49,6 @@ export function SettingsStaffTab({ onMutated }: { onMutated: () => void }) {
       onMutated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed');
-    }
-  };
-
-  const addAdmin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      await adminFetch('/api/admin/staff', {
-        method: 'POST',
-        body: JSON.stringify({ email: newAdminEmail, role: 'ADMIN' }),
-      });
-      setNewAdminEmail('');
-      await loadAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add admin');
     }
   };
 
@@ -346,32 +327,6 @@ export function SettingsStaffTab({ onMutated }: { onMutated: () => void }) {
                   <span>Retry</span>
                 </button>
               )}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Staff Access */}
-      <div className="bg-white border border-[#E2E2DE] p-6 space-y-4">
-        <h2 className="text-lg font-bold text-[#141619]">Authorized Admin Emails</h2>
-        <form onSubmit={addAdmin} className="flex flex-wrap gap-3 text-xs">
-          <input
-            type="email"
-            required
-            value={newAdminEmail}
-            onChange={(e) => setNewAdminEmail(e.target.value)}
-            placeholder="manager@example.com"
-            className="px-3 py-2 border border-[#D4D4CF] min-w-[240px]"
-          />
-          <button type="submit" className="px-4 py-2 bg-[#141619] text-white font-medium">
-            Grant Admin Role
-          </button>
-        </form>
-        <ul className="divide-y divide-[#F0F0EC] text-xs">
-          {staff.map((u) => (
-            <li key={u.id} className="py-2 flex justify-between">
-              <span className="font-mono">{u.email}</span>
-              <span className="font-mono">{u.role}</span>
             </li>
           ))}
         </ul>

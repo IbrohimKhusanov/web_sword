@@ -29,11 +29,21 @@ export function createApp(): Express {
     })
   );
 
-  // Dynamic robots.txt
+  // Ensure /admin and /admin/* HTML or route responses are never indexed or cached
+  app.use((req: Request, res: Response, next) => {
+    if (req.path === '/admin' || req.path.startsWith('/admin/')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+    next();
+  });
+
+  // Dynamic robots.txt (advisory only; real security is enforced on server endpoints)
   app.get('/robots.txt', (req: Request, res: Response) => {
     const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`
+      `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /admin\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`
     );
   });
 

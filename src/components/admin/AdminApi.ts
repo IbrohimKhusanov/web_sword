@@ -1,19 +1,28 @@
-import { auth } from '../../lib/firebase';
+export class AdminUnauthorizedError extends Error {
+  constructor(message: string = 'Unauthorized') {
+    super(message);
+    this.name = 'AdminUnauthorizedError';
+  }
+}
 
 export async function adminFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const user = auth.currentUser;
-  if (!user) {
-    throw new Error('Not signed in');
-  }
-  const token = await user.getIdToken();
   const headers = new Headers(init.headers);
-  headers.set('Authorization', `Bearer ${token}`);
   if (!(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(url, { ...init, headers });
+  const res = await fetch(url, {
+    ...init,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers,
+  });
+
   const body = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    window.dispatchEvent(new CustomEvent('sword-admin-unauthorized'));
+    throw new AdminUnauthorizedError((body as { error?: string }).error || 'Unauthorized');
+  }
   if (!res.ok) {
     throw new Error((body as { error?: string }).error || `Request failed (${res.status})`);
   }

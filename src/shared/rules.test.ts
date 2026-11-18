@@ -199,3 +199,114 @@ test('formatUzs and pickTranslation behave predictably', () => {
   assert.equal(picked.item?.name, 'Ножницы');
   assert.equal(picked.isFallback, true);
 });
+
+import argon2 from 'argon2';
+import { sanitizeAdminRedirect } from './adminRouting';
+import {
+  getAuthConfig,
+  isTrustedCsrfRequest,
+  signAdminSession,
+  verifyAdminCredentials,
+  verifyAdminSession,
+} from '../server/adminSession';
+
+test('sanitizeAdminRedirect allows only internal /admin paths and blocks open redirects', () => {
+  assert.equal(sanitizeAdminRedirect('/admin'), '/admin');
+  assert.equal(sanitizeAdminRedirect('/admin/orders'), '/admin/orders');
+  assert.equal(sanitizeAdminRedirect('/admin/catalog?filter=1'), '/admin/catalog?filter=1');
+  assert.equal(sanitizeAdminRedirect('/admin/login'), '/admin');
+  assert.equal(sanitizeAdminRedirect('//evil.com/admin'), '/admin');
+  assert.equal(sanitizeAdminRedirect('https://evil.com/admin'), '/admin');
+  assert.equal(sanitizeAdminRedirect('/admin\\@evil.com'), '/admin');
+  assert.equal(sanitizeAdminRedirect('/ru/catalog'), '/admin');
+  assert.equal(sanitizeAdminRedirect(null), '/admin');
+});
+
+test('getAuthConfig validates env vars safely without secrets', () => {
+  const missingEmail = getAuthConfig({});
+  assert.equal(missingEmail.ok, false);
+  if (!missingEmail.ok) assert.equal(missingEmail.missingOrInvalidVar, 'ADMIN_EMAIL');
+
+  const shortSecret = getAuthConfig({
+    ADMIN_EMAIL: 'admin@sword.uz',
+    ADMIN_PASSWORD_HASH: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$123456',
+    SESSION_SECRET: 'too-short',
+    SESSION_VERSION: '1',
+  });
+  assert.equal(shortSecret.ok, false);
+  if (!shortSecret.ok) assert.equal(shortSecret.missingOrInvalidVar, 'SESSION_SECRET');
+
+  const nonArgonHash = getAuthConfig({
+    ADMIN_EMAIL: 'admin@sword.uz',
+    ADMIN_PASSWORD_HASH: 'plaintext-password',
+    SESSION_SECRET: 'x'.repeat(40),
+    SESSION_VERSION: '1',
+  });
+  assert.equal(nonArgonHash.ok, false);
+  if (!nonArgonHash.ok) assert.equal(nonArgonHash.missingOrInvalidVar, 'ADMIN_PASSWORD_HASH');
+
+  const sameAsHash = getAuthConfig({
+    ADMIN_EMAIL: 'admin@sword.uz',
+    ADMIN_PASSWORD_HASH: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef',
+    SESSION_SECRET: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef',
+    SESSION_VERSION: '1',
+  });
+  assert.equal(sameAsHash.ok, false);
+  if (!sameAsHash.ok) assert.equal(sameAsHash.missingOrInvalidVar, 'SESSION_SECRET');
+});
+
+test('Argon2id credentials and jose sessions enforce email normalization, expiry, and SESSION_VERSION', async () => {
+  const hash = await argon2.hash('StrongSwordPass!2026', { type: argon2.argon2id });
+  const cfg = {
+    adminEmail: 'admin@sword.uz',
+    adminPasswordHash: hash,
+    sessionSecret: 'a-very-strong-random-session-secret-32-plus-bytes',
+    sessionVersion: '1',
+  };
+
+  assert.equal(await verifyAdminCredentials('  ADMIN@SWORD.UZ ', 'StrongSwordPass!2026', cfg), true);
+  assert.equal(await verifyAdminCredentials('wrong@sword.uz', 'StrongSwordPass!2026', cfg), false);
+  assert.equal(await verifyAdminCredentials('admin@sword.uz', 'wrong-password', cfg), false);
+
+  const token = await signAdminSession(cfg, 60);
+  const payloadJson = Buffer.from(token.split('.')[1], 'base64url').toString('utf8');
+  assert.equal(payloadJson.includes('StrongSwordPass'), false);
+  assert.equal(payloadJson.includes('$argon2id$'), false);
+
+  const validClaims = await verifyAdminSession(token, cfg);
+  assert.equal(validClaims?.email, 'admin@sword.uz');
+  assert.equal(validClaims?.role, 'ADMIN');
+
+  // Changing SESSION_VERSION invalidates old tokens immediately
+  const rotatedClaims = await verifyAdminSession(token, { ...cfg, sessionVersion: '2' });
+  assert.equal(rotatedClaims, null);
+
+  // Expired token is rejected
+  const expiredToken = await signAdminSession(cfg, -10);
+  assert.equal(await verifyAdminSession(expiredToken, cfg), null);
+});
+
+test('isTrustedCsrfRequest blocks cross-site requests and permits same-origin requests', () => {
+  const sameOriginReq = {
+    method: 'POST',
+    protocol: 'https',
+    headers: {
+      host: 'www.sword.uz',
+      origin: 'https://www.sword.uz',
+      'sec-fetch-site': 'same-origin',
+    },
+  };
+  assert.equal(isTrustedCsrfRequest(sameOriginReq, 'https://www.sword.uz'), true);
+
+  const crossOriginReq = {
+    method: 'POST',
+    protocol: 'https',
+    headers: {
+      host: 'www.sword.uz',
+      origin: 'https://evil.example',
+      'sec-fetch-site': 'cross-site',
+    },
+  };
+  assert.equal(isTrustedCsrfRequest(crossOriginReq, 'https://www.sword.uz'), false);
+});
+

@@ -64,6 +64,11 @@ async function startServer() {
         res.status(404).type('text/plain').send('Not found');
         return;
       }
+      if (req.path === '/admin' || req.path.startsWith('/admin/')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
