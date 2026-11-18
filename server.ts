@@ -1,6 +1,7 @@
 import http from 'node:http';
 import path from 'node:path';
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 import { createApp } from './src/server/app.ts';
