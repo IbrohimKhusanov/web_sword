@@ -1,0 +1,6 @@
+{
+  "name": "SWORD Uzbekistan",
+  "description": "Professional hairdressing instruments store, scissor sharpening, and clipper repair workshop in Uzbekistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

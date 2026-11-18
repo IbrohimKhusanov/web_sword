@@ -1,0 +1,211 @@
+import { z } from 'zod';
+
+export function formatUzs(amount: number): string {
+  const safe = Math.round(amount);
+  const formatted = safe.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${formatted} UZS`;
+}
+
+const phoneRegex = /^[+\d][\d\s()-]{6,22}$/;
+const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+export const orderItemInputSchema = z.object({
+  productId: z.number().int().positive(),
+  quantity: z.number().int().min(1).max(50),
+});
+
+export const createOrderSchema = z
+  .object({
+    locale: z.enum(['uz', 'ru', 'en']).default('ru'),
+    deliveryMethod: z.enum(['DELIVERY', 'PICKUP']),
+    customerName: z.string().trim().min(2).max(120),
+    customerPhone: z.string().trim().regex(phoneRegex, 'Invalid phone format'),
+    region: z.string().trim().max(120).optional().default(''),
+    city: z.string().trim().max(120).optional().default(''),
+    address: z.string().trim().max(300).optional().default(''),
+    comment: z.string().trim().max(600).optional().default(''),
+    items: z.array(orderItemInputSchema).min(1).max(50),
+  })
+  .superRefine((data, ctx) => {
+    if (data.deliveryMethod === 'DELIVERY') {
+      if (!data.region || data.region.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['region'],
+          message: 'Region is required for delivery',
+        });
+      }
+      if (!data.city || data.city.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['city'],
+          message: 'City is required for delivery',
+        });
+      }
+      if (!data.address || data.address.trim().length < 4) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['address'],
+          message: 'Address is required for delivery',
+        });
+      }
+    }
+  });
+
+export const createBookingSchema = z.object({
+  locale: z.enum(['uz', 'ru', 'en']).default('ru'),
+  serviceId: z.number().int().positive(),
+  dateLocal: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
+  startTimeLocal: z.string().regex(timeRegex, 'Time must be HH:MM'),
+  customerName: z.string().trim().min(2).max(120),
+  customerPhone: z.string().trim().regex(phoneRegex, 'Invalid phone format'),
+  toolModel: z.string().trim().max(160).optional().default(''),
+  problemDescription: z.string().trim().max(800).optional().default(''),
+});
+
+export const translationBlockSchema = z.object({
+  locale: z.enum(['uz', 'ru', 'en']),
+  name: z.string().trim().min(1).max(200),
+  shortDescription: z.string().trim().max(500).optional().default(''),
+  description: z.string().trim().max(4000).optional().default(''),
+  specsJson: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(100),
+        value: z.string().trim().min(1).max(200),
+      })
+    )
+    .optional()
+    .default([]),
+  warrantyNote: z.string().trim().max(1000).optional().default(''),
+  seoTitle: z.string().trim().max(200).optional().default(''),
+  seoDescription: z.string().trim().max(400).optional().default(''),
+});
+
+export const productUpsertSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(120)
+    .regex(/^[a-z0-9-]+$/),
+  sku: z.string().trim().min(2).max(80),
+  categoryId: z.number().int().positive(),
+  priceUzs: z.number().int().nonnegative().max(1_000_000_000),
+  inStock: z.boolean(),
+  isFeatured: z.boolean().default(false),
+  isDemo: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  bladeSizeInches: z.string().trim().max(20).optional().default(''),
+  steelType: z.string().trim().max(80).optional().default(''),
+  purpose: z.enum(['cutting', 'thinning', 'combs', 'accessories']).default('cutting'),
+  handleType: z.string().trim().max(80).optional().default(''),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+  translations: z.array(translationBlockSchema).min(1),
+  images: z
+    .array(
+      z.object({
+        url: z.string().trim().min(1).max(500),
+        alt: z.string().trim().max(200).optional().default(''),
+        sortOrder: z.number().int().min(0).default(0),
+      })
+    )
+    .optional()
+    .default([]),
+});
+
+export const categoryUpsertSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(120)
+    .regex(/^[a-z0-9-]+$/),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+  isActive: z.boolean().default(true),
+  translations: z
+    .array(
+      z.object({
+        locale: z.enum(['uz', 'ru', 'en']),
+        name: z.string().trim().min(1).max(160),
+        description: z.string().trim().max(1000).optional().default(''),
+        seoTitle: z.string().trim().max(200).optional().default(''),
+        seoDescription: z.string().trim().max(400).optional().default(''),
+      })
+    )
+    .min(1),
+});
+
+export const serviceUpsertSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(120)
+    .regex(/^[a-z0-9-]+$/),
+  serviceType: z.enum(['SHARPENING', 'REPAIR', 'OTHER']),
+  durationMinutes: z.number().int().min(15).max(240),
+  priceUzs: z.number().int().nonnegative().nullable(),
+  priceNoteMode: z.enum(['FIXED', 'AFTER_INSPECTION', 'AFTER_DIAGNOSTICS']),
+  isDemo: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+  translations: z
+    .array(
+      z.object({
+        locale: z.enum(['uz', 'ru', 'en']),
+        name: z.string().trim().min(1).max(200),
+        shortDescription: z.string().trim().max(500).optional().default(''),
+        description: z.string().trim().max(4000).optional().default(''),
+        supportedTools: z.string().trim().max(1000).optional().default(''),
+        turnaroundNote: z.string().trim().max(1000).optional().default(''),
+        seoTitle: z.string().trim().max(200).optional().default(''),
+        seoDescription: z.string().trim().max(400).optional().default(''),
+      })
+    )
+    .min(1),
+});
+
+export const workScheduleItemSchema = z.object({
+  dayOfWeek: z.number().int().min(0).max(6),
+  isWorking: z.boolean(),
+  startTime: z.string().regex(timeRegex),
+  endTime: z.string().regex(timeRegex),
+  breakStart: z.string().regex(timeRegex).nullable(),
+  breakEnd: z.string().regex(timeRegex).nullable(),
+  isDemo: z.boolean().optional().default(false),
+});
+
+export const scheduleExceptionCreateSchema = z.object({
+  dateLocal: z.string().regex(dateRegex),
+  isClosedAllDay: z.boolean(),
+  startTime: z.string().regex(timeRegex).nullable().optional(),
+  endTime: z.string().regex(timeRegex).nullable().optional(),
+  reason: z.string().trim().max(300).optional().default(''),
+});
+
+export const storeSettingsSchema = z.object({
+  brandName: z.string().trim().min(1).max(120),
+  phone: z.string().trim().max(60),
+  telegramHandle: z.string().trim().max(120),
+  mapUrl: z.string().trim().max(500),
+  addressUz: z.string().trim().max(500),
+  addressRu: z.string().trim().max(500),
+  addressEn: z.string().trim().max(500),
+  workingHoursUz: z.string().trim().max(500),
+  workingHoursRu: z.string().trim().max(500),
+  workingHoursEn: z.string().trim().max(500),
+  deliveryInfoUz: z.string().trim().max(4000),
+  deliveryInfoRu: z.string().trim().max(4000),
+  deliveryInfoEn: z.string().trim().max(4000),
+  paymentInfoUz: z.string().trim().max(4000),
+  paymentInfoRu: z.string().trim().max(4000),
+  paymentInfoEn: z.string().trim().max(4000),
+  aboutBrandUz: z.string().trim().max(6000),
+  aboutBrandRu: z.string().trim().max(6000),
+  aboutBrandEn: z.string().trim().max(6000),
+  privacyPolicyUz: z.string().trim().max(8000),
+  privacyPolicyRu: z.string().trim().max(8000),
+  privacyPolicyEn: z.string().trim().max(8000),
+});
