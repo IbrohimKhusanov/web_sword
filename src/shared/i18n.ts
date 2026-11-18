@@ -88,19 +88,38 @@ export interface UiDictionary {
     heroSubtitle: string;
     ctaCatalog: string;
     ctaBooking: string;
+    categoriesKicker: string;
     categoriesTitle: string;
+    featuredKicker: string;
     featuredTitle: string;
     featuredAction: string;
+    storyKicker: string;
+    storyTitle: string;
+    storyBody: string;
+    storyCta: string;
+    servicesKicker: string;
     servicesTitle: string;
     servicesSubtitle: string;
-    advantagesTitle: string;
+    sharpeningCardTitle: string;
+    sharpeningCardBody: string;
+    repairCardTitle: string;
+    repairCardBody: string;
+    serviceStep1: string;
+    serviceStep2: string;
+    serviceStep3: string;
     advantage1Title: string;
-    advantage1Body: string;
     advantage2Title: string;
-    advantage2Body: string;
     advantage3Title: string;
+    advantage4Title: string;
+    advantagesTitle: string;
+    advantage1Body: string;
+    advantage2Body: string;
     advantage3Body: string;
+    contactsKicker: string;
     contactsTitle: string;
+    deliverySummaryTitle: string;
+    deliverySummaryBody: string;
+    pickupSummaryTitle: string;
   };
   catalog: {
     title: string;
@@ -125,6 +144,10 @@ export interface UiDictionary {
     resetFilters: string;
     minPrice: string;
     maxPrice: string;
+    filtersButton: string;
+    filtersTitle: string;
+    applyFilters: string;
+    resultsCount: string;
   };
   product: {
     sku: string;
@@ -251,29 +274,51 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Перевод для выбранного языка пока не заполнен — показана доступная версия.',
     },
     home: {
-      eyebrow: 'Узбекистан · Профессиональный инструмент',
-      heroTitle: 'Профессиональные парикмахерские инструменты SWORD',
+      eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
+      heroTitle: 'Точность в каждом движении',
       heroSubtitle:
-        'Точные ножницы для стрижки и филировки, карбоновые расчёски, профессиональная заточка ножниц и ремонт парикмахерских машинок.',
-      ctaCatalog: 'Перейти в каталог',
-      ctaBooking: 'Записаться на сервис',
+        'Профессиональные прямые и филировочные ножницы SWORD, расчёски и принадлежности, а также заточка и ремонт парикмахерского инструмента.',
+      ctaCatalog: 'Выбрать ножницы',
+      ctaBooking: 'Заточка и ремонт',
+      categoriesKicker: 'АССОРТИМЕНТ',
       categoriesTitle: 'Основные категории',
-      featuredTitle: 'Популярные инструменты',
+      featuredKicker: 'КАТАЛОГ В UZS',
+      featuredTitle: 'Бестселлеры',
       featuredAction: 'Весь каталог',
-      servicesTitle: 'Сервисный центр: заточка и ремонт',
+      storyKicker: 'О БРЕНДЕ',
+      storyTitle: 'Инструмент, созданный для чистой геометрии среза',
+      storyBody:
+        'SWORD — профессиональный инструмент для мастеров, которым важны баланс полотен, предсказуемый ход и сервис без компромиссов.',
+      storyCta: 'О бренде',
+      servicesKicker: 'СЕРВИСНАЯ МАСТЕРСКАЯ',
+      servicesTitle: 'Заточка и ремонт',
       servicesSubtitle:
-        'Онлайн-запись на свободное время по графику мастерской (часовой пояс Asia/Tashkent).',
-      advantagesTitle: 'Подход магазина SWORD',
-      advantage1Title: 'Проверка каждой модели',
+        'Онлайн-запись на свободное время по графику мастерской.',
+      sharpeningCardTitle: 'Профессиональная заточка ножниц',
+      sharpeningCardBody:
+        'Восстановление остроты кромки, проверка хода и натяжения полотен. Итоговая стоимость подтверждается после осмотра.',
+      repairCardTitle: 'Ремонт парикмахерских машинок',
+      repairCardBody:
+        'Диагностика и обслуживание профессиональных машинок и триммеров с предварительным описанием неисправности при записи.',
+      serviceStep1: 'Заявка',
+      serviceStep2: 'Передача инструмента',
+      serviceStep3: 'Выполнение работы',
+      advantagesTitle: 'Стандарты SWORD',
+      advantage1Title: 'Профессиональные инструменты SWORD',
       advantage1Body:
-        'Актуальные цены в UZS и наличие обновляются напрямую из базы магазина без скрытых наценок.',
-      advantage2Title: 'Заказ с подтверждением менеджера',
+        'Актуальный ассортимент ножниц и принадлежностей с честными ценами в UZS.',
+      advantage2Title: 'Доставка по Узбекистану',
       advantage2Body:
-        'Оформляйте заказ на сайте — менеджер свяжется с вами для согласования оплаты и доставки по Узбекистану.',
-      advantage3Title: 'Мастерская заточки и ремонта',
+        'Отправка заказов по регионам Узбекистана и самовывоз из магазина.',
+      advantage3Title: 'Заточка и ремонт',
       advantage3Body:
-        'Запись строго на свободные интервалы времени без накладок и ожидания в очереди.',
-      contactsTitle: 'Магазин и контакты',
+        'Сервисное обслуживание ножниц и машинок по предварительной записи.',
+      advantage4Title: 'Помощь с выбором через менеджера',
+      contactsKicker: 'ДОСТАВКА И КОНТАКТЫ',
+      contactsTitle: 'Доставка, самовывоз и связь с магазином',
+      deliverySummaryTitle: 'Доставка по Узбекистану',
+      deliverySummaryBody: 'Стоимость и условия доставки подтверждает менеджер при оформлении заказа.',
+      pickupSummaryTitle: 'Самовывоз и график',
     },
     catalog: {
       title: 'Каталог инструментов SWORD',
@@ -298,6 +343,10 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       resetFilters: 'Сбросить фильтры',
       minPrice: 'Цена от (UZS)',
       maxPrice: 'Цена до (UZS)',
+      filtersButton: 'Фильтры',
+      filtersTitle: 'Фильтры каталога',
+      applyFilters: 'Показать',
+      resultsCount: 'Позиций',
     },
     product: {
       sku: 'Артикул',
@@ -425,29 +474,51 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: "Tanlangan til uchun tarjima hali kiritilmagan — mavjud matn ko'rsatilmoqda.",
     },
     home: {
-      eyebrow: "O'zbekiston · Professional asboblar",
-      heroTitle: 'SWORD professional sartaroshlik asboblari',
+      eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
+      heroTitle: 'Har bir harakatda aniqlik',
       heroSubtitle:
-        "Kesish va filirovka qaychilari, karbon taroqlar, qaychilarni professional charxlash va sartaroshlik mashinkalarini ta'mirlash.",
-      ctaCatalog: "Katalogga o'tish",
-      ctaBooking: 'Xizmatga yozilish',
+        "SWORD professional tekis va filirovka qaychilari, taroqlar va sartaroshlik aksessuarlari, shuningdek qaychi charxlash hamda mashinkalarni ta'mirlash.",
+      ctaCatalog: 'Qaychi tanlash',
+      ctaBooking: "Charxlash va ta'mirlash",
+      categoriesKicker: 'ASSORTIMENT',
       categoriesTitle: 'Asosiy toifalar',
-      featuredTitle: 'Ommabop asboblar',
+      featuredKicker: 'UZS KATALOGI',
+      featuredTitle: 'Ommabop modellar',
       featuredAction: 'Barcha katalog',
-      servicesTitle: "Servis markazi: charxlash va ta'mirlash",
+      storyKicker: 'BREND HAQIDA',
+      storyTitle: 'Toza kesish geometriyasi uchun yaratilgan asbob',
+      storyBody:
+        "SWORD — tig' balansi, aniq yurish va ishonchli servisni qadrlaydigan ustalar uchun professional asboblar.",
+      storyCta: 'Brend haqida',
+      servicesKicker: 'SERVIS USTAXONASI',
+      servicesTitle: "Charxlash va ta'mirlash",
       servicesSubtitle:
-        "Ustaxona jadvali bo'yicha bo'sh vaqtga onlayn yozilish (Asia/Tashkent vaqti).",
-      advantagesTitle: "SWORD do'koni yondashuvi",
-      advantage1Title: 'Har bir model tekshiruvi',
+        "Ustaxona jadvali bo'yicha bo'sh vaqtga onlayn yozilish.",
+      sharpeningCardTitle: 'Qaychilarni professional charxlash',
+      sharpeningCardBody:
+        "Tig' o'tkirligini tiklash, yurish va tortish kuchini sozlash. Yakuniy narx ko'rikdan keyin tasdiqlanadi.",
+      repairCardTitle: "Sartaroshlik mashinkalarini ta'mirlash",
+      repairCardBody:
+        "Professional mashinka va trimmerlarni diagnostika qilish va ta'mirlash, yozilishda nosozlikni ko'rsatish imkoniyati bilan.",
+      serviceStep1: 'Ariza',
+      serviceStep2: 'Asbobni topshirish',
+      serviceStep3: 'Ishni bajarish',
+      advantagesTitle: 'SWORD standartlari',
+      advantage1Title: 'SWORD professional asboblari',
       advantage1Body:
-        "UZS dagi amaldagi narxlar va mavjudlik to'g'ridan-to'g'ri do'kon bazasidan yangilanadi.",
-      advantage2Title: 'Menejer tasdig‘i bilan buyurtma',
+        "UZS dagi amaldagi narxlar va mavjudlik holati bilan do'kon assortimenti.",
+      advantage2Title: "O'zbekiston bo'ylab yetkazib berish",
       advantage2Body:
-        "Saytda buyurtma bering — menejer siz bilan bog'lanib, to'lov va yetkazib berishni kelishadi.",
-      advantage3Title: "Charxlash va ta'mirlash ustaxonasi",
+        "Buyurtmalarni hududlarga yetkazib berish va do'kondan olib ketish.",
+      advantage3Title: "Charxlash va ta'mirlash",
       advantage3Body:
-        "Faqat bo'sh vaqt oralig'iga yozilish — navbatsiz va ortiqcha kutishsiz.",
-      contactsTitle: "Do'kon va kontaktlar",
+        "Qaychi va mashinkalar uchun oldindan yozilish asosida servis xizmati.",
+      advantage4Title: 'Menejer orqali tanlashda yordam',
+      contactsKicker: 'YETKAZIB BERISH VA KONTAKTLAR',
+      contactsTitle: "Yetkazib berish, olib ketish va do'kon bilan aloqa",
+      deliverySummaryTitle: "O'zbekiston bo'ylab yetkazib berish",
+      deliverySummaryBody: 'Yetkazib berish narxi va shartlarini buyurtma vaqtida menejer tasdiqlaydi.',
+      pickupSummaryTitle: 'Olib ketish va ish vaqti',
     },
     catalog: {
       title: 'SWORD asboblar katalogi',
@@ -472,6 +543,10 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       resetFilters: 'Filtrlarni tozalash',
       minPrice: 'Narx dan (UZS)',
       maxPrice: 'Narx gacha (UZS)',
+      filtersButton: 'Filtrlar',
+      filtersTitle: 'Katalog filtrlari',
+      applyFilters: "Ko'rsatish",
+      resultsCount: 'Pozitsiyalar',
     },
     product: {
       sku: 'Artikul',
@@ -599,29 +674,51 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Translation for the selected language is not yet entered — showing available version.',
     },
     home: {
-      eyebrow: 'Uzbekistan · Professional Instruments',
-      heroTitle: 'SWORD Professional Hairdressing Instruments',
+      eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
+      heroTitle: 'Precision in every movement',
       heroSubtitle:
-        'Precision cutting and thinning shears, carbon combs, professional scissor sharpening, and clipper repair.',
-      ctaCatalog: 'Browse Catalog',
-      ctaBooking: 'Book Service',
-      categoriesTitle: 'Core Categories',
-      featuredTitle: 'Featured Instruments',
-      featuredAction: 'Full Catalog',
-      servicesTitle: 'Service Workshop: Sharpening & Repair',
+        'Professional SWORD straight and thinning shears, barber combs and tools, plus precision scissor sharpening and clipper repair.',
+      ctaCatalog: 'Choose shears',
+      ctaBooking: 'Sharpening & repair',
+      categoriesKicker: 'COLLECTION',
+      categoriesTitle: 'Core categories',
+      featuredKicker: 'UZS CATALOG',
+      featuredTitle: 'Bestsellers',
+      featuredAction: 'Full catalog',
+      storyKicker: 'ABOUT THE BRAND',
+      storyTitle: 'Instruments engineered for clean cutting geometry',
+      storyBody:
+        'SWORD brings professional cutting instruments and workshop care to stylists and barbers who rely on blade balance and reliable service.',
+      storyCta: 'About SWORD',
+      servicesKicker: 'SERVICE WORKSHOP',
+      servicesTitle: 'Sharpening & Repair',
       servicesSubtitle:
-        'Real-time slot booking based on workshop schedule (Asia/Tashkent timezone).',
+        'Real-time online slot booking synced with the workshop schedule.',
+      sharpeningCardTitle: 'Professional scissor sharpening',
+      sharpeningCardBody:
+        'Edge restoration, blade balance, and pivot tension alignment. Final pricing is confirmed after inspection.',
+      repairCardTitle: 'Hair clipper & trimmer repair',
+      repairCardBody:
+        'Diagnostics and servicing for professional clippers and trimmers with issue details carried straight into booking.',
+      serviceStep1: 'Request',
+      serviceStep2: 'Tool handover',
+      serviceStep3: 'Workshop service',
       advantagesTitle: 'The SWORD Standard',
-      advantage1Title: 'Verified Catalog & Pricing',
+      advantage1Title: 'SWORD professional instruments',
       advantage1Body:
-        'All UZS prices and stock statuses are validated directly against the store database.',
-      advantage2Title: 'Manager-Confirmed Orders',
+        'Verified catalog pricing in UZS and real-time availability straight from the store database.',
+      advantage2Title: 'Delivery across Uzbekistan',
       advantage2Body:
-        'Place your order online — our manager contacts you to confirm payment and delivery across Uzbekistan.',
-      advantage3Title: 'Precision Workshop Booking',
+        'Nationwide delivery across Uzbekistan and in-store pickup options.',
+      advantage3Title: 'Sharpening & repair',
       advantage3Body:
-        'Reserve exact open slots with database-enforced conflict prevention.',
-      contactsTitle: 'Store & Contacts',
+        'Dedicated workshop servicing for shears and clippers with reserved appointment slots.',
+      advantage4Title: 'Manager selection guidance',
+      contactsKicker: 'DELIVERY & CONTACTS',
+      contactsTitle: 'Delivery, pickup and store contacts',
+      deliverySummaryTitle: 'Delivery across Uzbekistan',
+      deliverySummaryBody: 'Delivery cost and arrangement are confirmed directly by our manager.',
+      pickupSummaryTitle: 'Store pickup & hours',
     },
     catalog: {
       title: 'SWORD Instrument Catalog',
@@ -646,6 +743,10 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       resetFilters: 'Reset filters',
       minPrice: 'Min price (UZS)',
       maxPrice: 'Max price (UZS)',
+      filtersButton: 'Filters',
+      filtersTitle: 'Catalog filters',
+      applyFilters: 'Apply',
+      resultsCount: 'Items',
     },
     product: {
       sku: 'SKU',

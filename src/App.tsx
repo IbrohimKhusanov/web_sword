@@ -43,13 +43,13 @@ function AppRoutes() {
     content = <PrivacyPage />;
   } else {
     content = (
-      <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-[#141619]">404</h1>
-        <p className="text-sm text-[#52565E]">{t.product.notFound}</p>
+      <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
+        <h1 className="text-3xl font-bold text-[#111214]">404</h1>
+        <p className="text-sm text-[#52565D]">{t.product.notFound}</p>
         <button
           type="button"
           onClick={() => navigate(localePath('/'))}
-          className="px-5 py-2.5 text-xs font-medium bg-[#141619] text-white"
+          className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
         >
           {t.common.backToCatalog}
         </button>
