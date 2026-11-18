@@ -81,6 +81,8 @@ export interface UiDictionary {
     priceAfterDiagnostics: string;
     minutesShort: string;
     fallbackNotice: string;
+    pageNotFound: string;
+    backHome: string;
   };
   home: {
     eyebrow: string;
@@ -272,6 +274,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       priceAfterDiagnostics: 'Стоимость после диагностики',
       minutesShort: 'мин',
       fallbackNotice: 'Перевод для выбранного языка пока не заполнен — показана доступная версия.',
+      pageNotFound: 'Страница не найдена.',
+      backHome: 'На главную',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -472,6 +476,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       priceAfterDiagnostics: 'Diagnostikadan keyin narx',
       minutesShort: 'daq',
       fallbackNotice: "Tanlangan til uchun tarjima hali kiritilmagan — mavjud matn ko'rsatilmoqda.",
+      pageNotFound: 'Sahifa topilmadi.',
+      backHome: 'Bosh sahifaga',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -672,6 +678,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       priceAfterDiagnostics: 'Price after diagnostics',
       minutesShort: 'min',
       fallbackNotice: 'Translation for the selected language is not yet entered — showing available version.',
+      pageNotFound: 'Page not found.',
+      backHome: 'Back to Home',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',

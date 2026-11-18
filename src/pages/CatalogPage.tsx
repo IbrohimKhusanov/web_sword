@@ -5,7 +5,7 @@ import { ProductCard } from '../components/ProductCard';
 import type { PublicProduct } from '../types/store';
 
 export function CatalogPage() {
-  const { t, locale, bootstrap } = useStore();
+  const { t, locale, bootstrap, pathname } = useStore();
 
   const initialParams = new URLSearchParams(window.location.search);
   const [category, setCategory] = useState<string>(initialParams.get('category') ?? '');
@@ -24,6 +24,18 @@ export function CatalogPage() {
   const [availableSizes, setAvailableSizes] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setCategory(params.get('category') ?? '');
+    setPurpose(params.get('purpose') ?? '');
+    setSize(params.get('size') ?? '');
+    setInStockOnly(params.get('inStock') === 'true');
+    setMinPrice(params.get('minPrice') ?? '');
+    setMaxPrice(params.get('maxPrice') ?? '');
+    setSearch(params.get('search') ?? '');
+    setSort(params.get('sort') ?? 'featured');
+  }, [pathname]);
 
   // Sync URL query params cleanly without reloading page
   useEffect(() => {

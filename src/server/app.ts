@@ -1,0 +1,105 @@
+import express, { Express, Request, Response } from 'express';
+import { eq } from 'drizzle-orm';
+import { db } from '../db/index.ts';
+import { products } from '../db/schema.ts';
+import { createApiRouter } from './routes.ts';
+import { ensureSeeded } from './seed.ts';
+import { UPLOADS_DIR } from './upload.ts';
+
+export function createApp(): Express {
+  const app = express();
+  app.set('trust proxy', 1);
+
+  // Security headers
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  app.use(express.json({ limit: '1mb' }));
+
+  // Serve uploaded product photos
+  app.use(
+    '/uploads',
+    express.static(UPLOADS_DIR, {
+      maxAge: '7d',
+      index: false,
+    })
+  );
+
+  // Dynamic robots.txt
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`
+    );
+  });
+
+  // Dynamic multilingual sitemap.xml (/uz, /ru, /en)
+  app.get('/sitemap.xml', async (req: Request, res: Response) => {
+    const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    try {
+      await ensureSeeded();
+      const activeProducts = await db
+        .select({ slug: products.slug, updatedAt: products.updatedAt })
+        .from(products)
+        .where(eq(products.isActive, true));
+
+      const locales = ['uz', 'ru', 'en'];
+      const staticPaths = [
+        '',
+        '/catalog',
+        '/services/sharpening',
+        '/services/repair',
+        '/booking',
+        '/delivery',
+        '/about',
+        '/contacts',
+        '/privacy',
+      ];
+
+      const urls: string[] = [];
+      for (const p of staticPaths) {
+        for (const l of locales) {
+          const alternates = locales
+            .map(
+              (alt) =>
+                `<xhtml:link rel="alternate" hreflang="${alt}" href="${baseUrl}/${alt}${p}" />`
+            )
+            .join('');
+          urls.push(`<url><loc>${baseUrl}/${l}${p}</loc>${alternates}</url>`);
+        }
+      }
+      for (const prod of activeProducts) {
+        for (const l of locales) {
+          const alternates = locales
+            .map(
+              (alt) =>
+                `<xhtml:link rel="alternate" hreflang="${alt}" href="${baseUrl}/${alt}/product/${prod.slug}" />`
+            )
+            .join('');
+          urls.push(
+            `<url><loc>${baseUrl}/${l}/product/${prod.slug}</loc><lastmod>${prod.updatedAt.toISOString()}</lastmod>${alternates}</url>`
+          );
+        }
+      }
+
+      res
+        .type('application/xml')
+        .send(
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join(
+            '\n'
+          )}\n</urlset>`
+        );
+    } catch (error) {
+      console.error('Sitemap error:', error);
+      res.status(500).type('text/plain').send('Sitemap unavailable');
+    }
+  });
+
+  // Mount API routes (ends with JSON 404 handler)
+  app.use('/api', createApiRouter());
+
+  return app;
+}

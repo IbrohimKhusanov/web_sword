@@ -102,8 +102,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Ensure root "/" redirects cleanly to "/ru"
   useEffect(() => {
     if (pathname === '/') {
-      window.history.replaceState({}, '', `/${DEFAULT_LOCALE}`);
-      setPathname(`/${DEFAULT_LOCALE}`);
+      const target = `/${DEFAULT_LOCALE}${window.location.search}`;
+      window.history.replaceState({}, '', target);
+      setPathname(target);
     }
   }, [pathname]);
 
@@ -177,7 +178,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [loadBootstrap]);
 
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) {
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    if (to === currentFull) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }

@@ -45,13 +45,13 @@ function AppRoutes() {
     content = (
       <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
         <h1 className="text-3xl font-bold text-[#111214]">404</h1>
-        <p className="text-sm text-[#52565D]">{t.product.notFound}</p>
+        <p className="text-sm text-[#52565D]">{t.common.pageNotFound}</p>
         <button
           type="button"
           onClick={() => navigate(localePath('/'))}
           className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
         >
-          {t.common.backToCatalog}
+          {t.common.backHome}
         </button>
       </div>
     );

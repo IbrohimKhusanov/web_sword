@@ -1501,5 +1501,10 @@ export function createApiRouter(): Router {
     }
   });
 
+  // Always return JSON 404 for unknown /api/* endpoints (never fall through to index.html)
+  router.use((_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
   return router;
 }
