@@ -18,6 +18,7 @@ import {
   serviceTranslations,
   storeSettings,
   telegramNotifications,
+  users,
   workSchedules,
 } from '../db/schema.ts';
 import {
@@ -28,12 +29,13 @@ import {
 import type { AuthRequest } from '../middleware/auth.ts';
 import { createRateLimiter } from '../middleware/rateLimit.ts';
 import {
-  getAuthConfig,
+  getSessionConfig,
   isSecureCookieContext,
   serializeClearSessionCookie,
   serializeSessionCookie,
   signAdminSession,
-  verifyAdminCredentials,
+  normalizeEmail,
+  verifyPassword,
   withTimeout,
 } from './adminSession.ts';
 import { isLocale, pickTranslation } from '../shared/i18n.ts';
@@ -95,6 +97,11 @@ export function createApiRouter(): Router {
     windowMs: 60_000,
     maxRequests: 12,
     keyPrefix: 'booking',
+  });
+  const adminLoginLimiter = createRateLimiter({
+    windowMs: 15 * 60_000,
+    maxRequests: 10,
+    keyPrefix: 'admin-login',
   });
 
   // Healthcheck
@@ -660,9 +667,10 @@ export function createApiRouter(): Router {
   router.post(
     '/admin/login',
     setAdminNoStoreHeaders,
+    adminLoginLimiter,
     verifyAdminCsrf,
     async (req: Request, res: Response) => {
-      const configResult = getAuthConfig();
+      const configResult = getSessionConfig();
       if (!configResult.ok) {
         console.error(
           `[auth] Missing or invalid environment variable: ${configResult.missingOrInvalidVar} (${configResult.reason})`
@@ -677,25 +685,36 @@ export function createApiRouter(): Router {
 
       const rawEmail = typeof req.body?.email === 'string' ? req.body.email : '';
       const rawPassword = typeof req.body?.password === 'string' ? req.body.password : '';
-      if (!rawEmail.trim() || !rawPassword) {
+      if (!rawEmail.trim() || !rawPassword || Buffer.byteLength(rawPassword, 'utf8') > 1024) {
         res.status(401).json({ error: 'Неверный email или пароль' });
         return;
       }
 
       try {
-        const valid = await withTimeout(
-          verifyAdminCredentials(rawEmail, rawPassword, configResult.config),
-          10_000,
-          'admin-login-verify'
+        const [user] = await withTimeout(
+          db
+            .select({ email: users.email, passwordHash: users.passwordHash })
+            .from(users)
+            .where(
+              and(
+                eq(users.email, normalizeEmail(rawEmail)),
+                eq(users.role, 'ADMIN'),
+                eq(users.isActive, true)
+              )
+            )
+            .limit(1),
+          5_000,
+          'admin-login-user'
         );
+        const valid = await withTimeout(verifyPassword(user?.passwordHash ?? null, rawPassword), 10_000, 'admin-login-verify');
 
-        if (!valid) {
+        if (!valid || !user) {
           res.status(401).json({ error: 'Неверный email или пароль' });
           return;
         }
 
         const token = await withTimeout(
-          signAdminSession(configResult.config),
+          signAdminSession(user.email, configResult.config),
           5_000,
           'admin-login-sign'
         );
@@ -705,7 +724,7 @@ export function createApiRouter(): Router {
         res.json({
           ok: true,
           admin: {
-            email: configResult.config.adminEmail,
+            email: user.email,
             role: 'ADMIN' as const,
           },
         });
@@ -1554,3 +1573,4 @@ export function createApiRouter(): Router {
 
   return router;
 }
+

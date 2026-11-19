@@ -8,6 +8,13 @@
       "when": 1795020094652,
       "tag": "0000_bored_korath",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795107600000,
+      "tag": "0001_add_users_password_hash",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
+import { and, eq } from 'drizzle-orm';
+import { db } from '../db/index.ts';
+import { users } from '../db/schema.ts';
 import {
   ADMIN_SESSION_COOKIE,
   getSessionVerifyConfig,
@@ -52,11 +55,7 @@ export const requireAdmin = async (
 
   try {
     const claims = await withTimeout(
-      verifyAdminSession(token, {
-        adminEmail: configResult.adminEmail,
-        sessionSecret: configResult.sessionSecret,
-        sessionVersion: configResult.sessionVersion,
-      }),
+      verifyAdminSession(token, configResult.config),
       5_000,
       'session-verify'
     );
@@ -66,13 +65,28 @@ export const requireAdmin = async (
       return;
     }
 
+    const [user] = await withTimeout(
+      db
+        .select({ email: users.email })
+        .from(users)
+        .where(and(eq(users.email, claims.email), eq(users.role, 'ADMIN'), eq(users.isActive, true)))
+        .limit(1),
+      5_000,
+      'admin-session-user'
+    );
+    if (!user) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+
     req.adminUser = {
-      email: claims.email,
+      email: user.email,
       role: claims.role,
     };
     next();
   } catch (error) {
     console.error('[auth] Session verification failed:', error instanceof Error ? error.message : 'Unknown');
-    res.status(401).json({ error: 'Unauthorized' });
+    res.status(503).json({ error: 'Admin authentication is temporarily unavailable.' });
   }
 };
+

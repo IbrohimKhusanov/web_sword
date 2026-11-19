@@ -203,10 +203,11 @@ test('formatUzs and pickTranslation behave predictably', () => {
 import argon2 from 'argon2';
 import { sanitizeAdminRedirect } from './adminRouting';
 import {
-  getAuthConfig,
+  getSessionConfig,
   isTrustedCsrfRequest,
+  normalizeEmail,
   signAdminSession,
-  verifyAdminCredentials,
+  verifyPassword,
   verifyAdminSession,
 } from '../server/adminSession';
 
@@ -222,65 +223,40 @@ test('sanitizeAdminRedirect allows only internal /admin paths and blocks open re
   assert.equal(sanitizeAdminRedirect(null), '/admin');
 });
 
-test('getAuthConfig validates env vars safely without secrets', () => {
-  const missingEmail = getAuthConfig({});
-  assert.equal(missingEmail.ok, false);
-  if (!missingEmail.ok) assert.equal(missingEmail.missingOrInvalidVar, 'ADMIN_EMAIL');
+test('getSessionConfig requires only a sufficiently strong SESSION_SECRET', () => {
+  const missingSecret = getSessionConfig({});
+  assert.equal(missingSecret.ok, false);
+  if (!missingSecret.ok) assert.equal(missingSecret.missingOrInvalidVar, 'SESSION_SECRET');
 
-  const shortSecret = getAuthConfig({
-    ADMIN_EMAIL: 'admin@sword.uz',
-    ADMIN_PASSWORD_HASH: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$123456',
+  const shortSecret = getSessionConfig({
     SESSION_SECRET: 'too-short',
     SESSION_VERSION: '1',
   });
   assert.equal(shortSecret.ok, false);
   if (!shortSecret.ok) assert.equal(shortSecret.missingOrInvalidVar, 'SESSION_SECRET');
 
-  const nonArgonHash = getAuthConfig({
-    ADMIN_EMAIL: 'admin@sword.uz',
-    ADMIN_PASSWORD_HASH: 'plaintext-password',
-    SESSION_SECRET: 'x'.repeat(40),
-    SESSION_VERSION: '1',
-  });
-  assert.equal(nonArgonHash.ok, false);
-  if (!nonArgonHash.ok) assert.equal(nonArgonHash.missingOrInvalidVar, 'ADMIN_PASSWORD_HASH');
-
-  const sameAsHash = getAuthConfig({
-    ADMIN_EMAIL: 'admin@sword.uz',
-    ADMIN_PASSWORD_HASH: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef',
-    SESSION_SECRET: '$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef',
-    SESSION_VERSION: '1',
-  });
-  assert.equal(sameAsHash.ok, false);
-  if (!sameAsHash.ok) assert.equal(sameAsHash.missingOrInvalidVar, 'SESSION_SECRET');
-
-  const quotedAndDefaultVersion = getAuthConfig({
-    ADMIN_EMAIL: ' "admin@sword.uz" ',
-    ADMIN_PASSWORD_HASH: '"$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef"',
+  const quotedAndDefaultVersion = getSessionConfig({
     SESSION_SECRET: `'${'x'.repeat(40)}'`,
   });
   assert.equal(quotedAndDefaultVersion.ok, true);
   if (quotedAndDefaultVersion.ok) {
-    assert.equal(quotedAndDefaultVersion.config.adminEmail, 'admin@sword.uz');
     assert.equal(quotedAndDefaultVersion.config.sessionVersion, '1');
-    assert.equal(quotedAndDefaultVersion.config.adminPasswordHash.startsWith('$argon2id$'), true);
   }
 });
 
-test('Argon2id credentials and jose sessions enforce email normalization, expiry, and SESSION_VERSION', async () => {
+test('Argon2id password hashes and jose sessions enforce expiry and SESSION_VERSION', async () => {
   const hash = await argon2.hash('StrongSwordPass!2026', { type: argon2.argon2id });
   const cfg = {
-    adminEmail: 'admin@sword.uz',
-    adminPasswordHash: hash,
     sessionSecret: 'a-very-strong-random-session-secret-32-plus-bytes',
     sessionVersion: '1',
   };
 
-  assert.equal(await verifyAdminCredentials('  ADMIN@SWORD.UZ ', 'StrongSwordPass!2026', cfg), true);
-  assert.equal(await verifyAdminCredentials('wrong@sword.uz', 'StrongSwordPass!2026', cfg), false);
-  assert.equal(await verifyAdminCredentials('admin@sword.uz', 'wrong-password', cfg), false);
+  assert.equal(await verifyPassword(hash, 'StrongSwordPass!2026'), true);
+  assert.equal(await verifyPassword(hash, 'wrong-password'), false);
+  assert.equal(await verifyPassword(null, 'StrongSwordPass!2026'), false);
+  assert.equal(normalizeEmail('  ADMIN@SWORD.UZ '), 'admin@sword.uz');
 
-  const token = await signAdminSession(cfg, 60);
+  const token = await signAdminSession('  ADMIN@SWORD.UZ ', cfg, 60);
   const payloadJson = Buffer.from(token.split('.')[1], 'base64url').toString('utf8');
   assert.equal(payloadJson.includes('StrongSwordPass'), false);
   assert.equal(payloadJson.includes('$argon2id$'), false);
@@ -294,7 +270,7 @@ test('Argon2id credentials and jose sessions enforce email normalization, expiry
   assert.equal(rotatedClaims, null);
 
   // Expired token is rejected
-  const expiredToken = await signAdminSession(cfg, -10);
+  const expiredToken = await signAdminSession('admin@sword.uz', cfg, -10);
   assert.equal(await verifyAdminSession(expiredToken, cfg), null);
 });
 
@@ -321,4 +297,5 @@ test('isTrustedCsrfRequest blocks cross-site requests and permits same-origin re
   };
   assert.equal(isTrustedCsrfRequest(crossOriginReq, 'https://www.sword.uz'), false);
 });
+
 

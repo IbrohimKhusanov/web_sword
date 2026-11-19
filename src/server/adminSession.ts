@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import argon2 from 'argon2';
 import { SignJWT, jwtVerify } from 'jose';
 import type { Request } from 'express';
@@ -6,23 +5,20 @@ import type { Request } from 'express';
 export const ADMIN_SESSION_COOKIE = 'sword_admin_session';
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 12 * 60 * 60; // 12 hours
 
-// Dummy Argon2id hash used to equalize verification timing when submitted email does not match ADMIN_EMAIL
 const DUMMY_ARGON2ID_HASH =
-  '$argon2id$v=19$m=65536,t=3,p=1$c3dvcmRkdW1teXNhbHQwMQ$3wM8uM4A9iA9r5q0Q5N6d9cJ4kF6qL0rS1vT2wU3xY4';
+  '$argon2id$v=19$m=65536,t=3,p=1$pvIhzWYCDMx2mvlQsK1YgA$Yv7OpkOR4+9oL2pB26U8p2goI5PpvtL+uWIDB8aWhMA';
 
-export interface AdminAuthConfig {
-  adminEmail: string;
-  adminPasswordHash: string;
+export interface AdminSessionConfig {
   sessionSecret: string;
   sessionVersion: string;
 }
 
-export interface AdminAuthConfigResult {
+export interface AdminSessionConfigResult {
   ok: true;
-  config: AdminAuthConfig;
+  config: AdminSessionConfig;
 }
 
-export interface AdminAuthConfigError {
+export interface AdminSessionConfigError {
   ok: false;
   missingOrInvalidVar: string;
   reason: string;
@@ -44,28 +40,9 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AdminAuthConfigResult | AdminAuthConfigError {
-  const rawEmail = sanitizeEnvValue(env.ADMIN_EMAIL);
-  if (!rawEmail) {
-    return { ok: false, missingOrInvalidVar: 'ADMIN_EMAIL', reason: 'Переменная ADMIN_EMAIL не задана в этом окружении Vercel.' };
-  }
-
-  const rawHash = sanitizeEnvValue(env.ADMIN_PASSWORD_HASH);
-  if (!rawHash) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'ADMIN_PASSWORD_HASH',
-      reason: 'Переменная ADMIN_PASSWORD_HASH не задана в этом окружении Vercel.',
-    };
-  }
-  if (!rawHash.startsWith('$argon2id$')) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'ADMIN_PASSWORD_HASH',
-      reason: 'ADMIN_PASSWORD_HASH должен начинаться с $argon2id$ (проверьте, что при копировании не потерялись символы $).',
-    };
-  }
-
+export function getSessionConfig(
+  env: NodeJS.ProcessEnv = process.env
+): AdminSessionConfigResult | AdminSessionConfigError {
   const rawSecret = sanitizeEnvValue(env.SESSION_SECRET);
   if (!rawSecret) {
     return {
@@ -81,79 +58,24 @@ export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AdminAuthCo
       reason: 'SESSION_SECRET должен содержать не менее 32 символов/байт.',
     };
   }
-  if (rawSecret === rawHash) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'SESSION_SECRET',
-      reason: 'SESSION_SECRET не должен совпадать с ADMIN_PASSWORD_HASH.',
-    };
-  }
-
   const rawVersion = sanitizeEnvValue(env.SESSION_VERSION) || '1';
-
   return {
     ok: true,
-    config: {
-      adminEmail: normalizeEmail(rawEmail),
-      adminPasswordHash: rawHash,
-      sessionSecret: rawSecret,
-      sessionVersion: rawVersion,
-    },
+    config: { sessionSecret: rawSecret, sessionVersion: rawVersion },
   };
 }
 
 export function getSessionVerifyConfig(
   env: NodeJS.ProcessEnv = process.env
-): { ok: true; adminEmail: string; sessionSecret: string; sessionVersion: string } | AdminAuthConfigError {
-  const rawEmail = sanitizeEnvValue(env.ADMIN_EMAIL);
-  if (!rawEmail) {
-    return { ok: false, missingOrInvalidVar: 'ADMIN_EMAIL', reason: 'Missing ADMIN_EMAIL' };
-  }
-  const rawSecret = sanitizeEnvValue(env.SESSION_SECRET);
-  if (!rawSecret || Buffer.byteLength(rawSecret, 'utf8') < 32) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'SESSION_SECRET',
-      reason: 'Missing or invalid SESSION_SECRET',
-    };
-  }
-  const rawHash = sanitizeEnvValue(env.ADMIN_PASSWORD_HASH);
-  if (rawHash && rawSecret === rawHash) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'SESSION_SECRET',
-      reason: 'SESSION_SECRET must be distinct from ADMIN_PASSWORD_HASH',
-    };
-  }
-  const rawVersion = sanitizeEnvValue(env.SESSION_VERSION) || '1';
-  return {
-    ok: true,
-    adminEmail: normalizeEmail(rawEmail),
-    sessionSecret: rawSecret,
-    sessionVersion: rawVersion,
-  };
+): AdminSessionConfigResult | AdminSessionConfigError {
+  return getSessionConfig(env);
 }
 
-function timingSafeEqualNormalized(a: string, b: string): boolean {
-  const digestA = crypto.createHash('sha256').update(a, 'utf8').digest();
-  const digestB = crypto.createHash('sha256').update(b, 'utf8').digest();
-  return crypto.timingSafeEqual(digestA, digestB);
-}
-
-export async function verifyAdminCredentials(
-  inputEmail: string,
-  inputPassword: string,
-  config: AdminAuthConfig
-): Promise<boolean> {
-  const normalizedInputEmail = normalizeEmail(inputEmail);
-  const emailMatches = timingSafeEqualNormalized(normalizedInputEmail, config.adminEmail);
-
+export async function verifyPassword(passwordHash: string | null, inputPassword: string): Promise<boolean> {
   try {
-    if (!emailMatches) {
-      await argon2.verify(DUMMY_ARGON2ID_HASH, inputPassword).catch(() => false);
-      return false;
-    }
-    return await argon2.verify(config.adminPasswordHash, inputPassword);
+    const hasUsableHash = Boolean(passwordHash?.startsWith('$argon2id$'));
+    const valid = await argon2.verify(hasUsableHash ? passwordHash! : DUMMY_ARGON2ID_HASH, inputPassword);
+    return hasUsableHash && valid;
   } catch {
     return false;
   }
@@ -166,7 +88,8 @@ export interface AdminSessionClaims {
 }
 
 export async function signAdminSession(
-  config: Pick<AdminAuthConfig, 'adminEmail' | 'sessionSecret' | 'sessionVersion'>,
+  email: string,
+  config: AdminSessionConfig,
   ttlSeconds: number = ADMIN_SESSION_MAX_AGE_SECONDS
 ): Promise<string> {
   const secretKey = new TextEncoder().encode(config.sessionSecret);
@@ -176,7 +99,7 @@ export async function signAdminSession(
     ver: config.sessionVersion,
   })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-    .setSubject(config.adminEmail)
+    .setSubject(normalizeEmail(email))
     .setIssuedAt(nowSec)
     .setExpirationTime(nowSec + ttlSeconds)
     .sign(secretKey);
@@ -184,7 +107,7 @@ export async function signAdminSession(
 
 export async function verifyAdminSession(
   token: string,
-  config: Pick<AdminAuthConfig, 'adminEmail' | 'sessionSecret' | 'sessionVersion'>
+  config: AdminSessionConfig
 ): Promise<AdminSessionClaims | null> {
   if (!token) return null;
   try {
@@ -195,18 +118,13 @@ export async function verifyAdminSession(
     if (
       typeof payload.sub !== 'string' ||
       typeof payload.ver !== 'string' ||
-      payload.role !== 'ADMIN'
+      payload.role !== 'ADMIN' ||
+      payload.ver !== config.sessionVersion
     ) {
       return null;
     }
-    if (!timingSafeEqualNormalized(normalizeEmail(payload.sub), config.adminEmail)) {
-      return null;
-    }
-    if (!timingSafeEqualNormalized(payload.ver, config.sessionVersion)) {
-      return null;
-    }
     return {
-      email: config.adminEmail,
+      email: normalizeEmail(payload.sub),
       role: 'ADMIN',
       ver: payload.ver,
     };
@@ -354,3 +272,4 @@ export async function withTimeout<T>(promise: Promise<T>, ms: number, label: str
     if (timer) clearTimeout(timer);
   }
 }
+

@@ -23,6 +23,7 @@ export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').notNull().unique(),
   email: text('email').notNull().unique(),
+  passwordHash: text('password_hash'),
   name: text('name').notNull().default(''),
   role: text('role').notNull().default('VIEWER'), // 'ADMIN' | 'VIEWER'
   isActive: boolean('is_active').notNull().default(true),
@@ -405,3 +406,4 @@ export const bookingSlotLocksRelations = relations(bookingSlotLocks, ({ one }) =
     references: [bookings.id],
   }),
 }));
+
