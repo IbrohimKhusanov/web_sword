@@ -28,59 +28,68 @@ export interface AdminAuthConfigError {
   reason: string;
 }
 
+function sanitizeEnvValue(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
 export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AdminAuthConfigResult | AdminAuthConfigError {
-  const rawEmail = env.ADMIN_EMAIL?.trim() ?? '';
+  const rawEmail = sanitizeEnvValue(env.ADMIN_EMAIL);
   if (!rawEmail) {
-    return { ok: false, missingOrInvalidVar: 'ADMIN_EMAIL', reason: 'Missing ADMIN_EMAIL' };
+    return { ok: false, missingOrInvalidVar: 'ADMIN_EMAIL', reason: 'Переменная ADMIN_EMAIL не задана в этом окружении Vercel.' };
   }
 
-  const rawHash = env.ADMIN_PASSWORD_HASH?.trim() ?? '';
+  const rawHash = sanitizeEnvValue(env.ADMIN_PASSWORD_HASH);
   if (!rawHash) {
     return {
       ok: false,
       missingOrInvalidVar: 'ADMIN_PASSWORD_HASH',
-      reason: 'Missing ADMIN_PASSWORD_HASH',
+      reason: 'Переменная ADMIN_PASSWORD_HASH не задана в этом окружении Vercel.',
     };
   }
   if (!rawHash.startsWith('$argon2id$')) {
     return {
       ok: false,
       missingOrInvalidVar: 'ADMIN_PASSWORD_HASH',
-      reason: 'ADMIN_PASSWORD_HASH must be an Argon2id PHC hash ($argon2id$...)',
+      reason: 'ADMIN_PASSWORD_HASH должен начинаться с $argon2id$ (проверьте, что при копировании не потерялись символы $).',
     };
   }
 
-  const rawSecret = env.SESSION_SECRET?.trim() ?? '';
+  const rawSecret = sanitizeEnvValue(env.SESSION_SECRET);
   if (!rawSecret) {
-    return { ok: false, missingOrInvalidVar: 'SESSION_SECRET', reason: 'Missing SESSION_SECRET' };
+    return {
+      ok: false,
+      missingOrInvalidVar: 'SESSION_SECRET',
+      reason: 'Переменная SESSION_SECRET не задана в этом окружении Vercel.',
+    };
   }
   if (Buffer.byteLength(rawSecret, 'utf8') < 32) {
     return {
       ok: false,
       missingOrInvalidVar: 'SESSION_SECRET',
-      reason: 'SESSION_SECRET must be at least 32 bytes',
+      reason: 'SESSION_SECRET должен содержать не менее 32 символов/байт.',
     };
   }
   if (rawSecret === rawHash) {
     return {
       ok: false,
       missingOrInvalidVar: 'SESSION_SECRET',
-      reason: 'SESSION_SECRET must be distinct from ADMIN_PASSWORD_HASH',
+      reason: 'SESSION_SECRET не должен совпадать с ADMIN_PASSWORD_HASH.',
     };
   }
 
-  const rawVersion = env.SESSION_VERSION?.trim() ?? '';
-  if (!rawVersion) {
-    return {
-      ok: false,
-      missingOrInvalidVar: 'SESSION_VERSION',
-      reason: 'Missing SESSION_VERSION',
-    };
-  }
+  const rawVersion = sanitizeEnvValue(env.SESSION_VERSION) || '1';
 
   return {
     ok: true,
@@ -96,11 +105,11 @@ export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AdminAuthCo
 export function getSessionVerifyConfig(
   env: NodeJS.ProcessEnv = process.env
 ): { ok: true; adminEmail: string; sessionSecret: string; sessionVersion: string } | AdminAuthConfigError {
-  const rawEmail = env.ADMIN_EMAIL?.trim() ?? '';
+  const rawEmail = sanitizeEnvValue(env.ADMIN_EMAIL);
   if (!rawEmail) {
     return { ok: false, missingOrInvalidVar: 'ADMIN_EMAIL', reason: 'Missing ADMIN_EMAIL' };
   }
-  const rawSecret = env.SESSION_SECRET?.trim() ?? '';
+  const rawSecret = sanitizeEnvValue(env.SESSION_SECRET);
   if (!rawSecret || Buffer.byteLength(rawSecret, 'utf8') < 32) {
     return {
       ok: false,
@@ -108,7 +117,7 @@ export function getSessionVerifyConfig(
       reason: 'Missing or invalid SESSION_SECRET',
     };
   }
-  const rawHash = env.ADMIN_PASSWORD_HASH?.trim() ?? '';
+  const rawHash = sanitizeEnvValue(env.ADMIN_PASSWORD_HASH);
   if (rawHash && rawSecret === rawHash) {
     return {
       ok: false,
@@ -116,10 +125,7 @@ export function getSessionVerifyConfig(
       reason: 'SESSION_SECRET must be distinct from ADMIN_PASSWORD_HASH',
     };
   }
-  const rawVersion = env.SESSION_VERSION?.trim() ?? '';
-  if (!rawVersion) {
-    return { ok: false, missingOrInvalidVar: 'SESSION_VERSION', reason: 'Missing SESSION_VERSION' };
-  }
+  const rawVersion = sanitizeEnvValue(env.SESSION_VERSION) || '1';
   return {
     ok: true,
     adminEmail: normalizeEmail(rawEmail),

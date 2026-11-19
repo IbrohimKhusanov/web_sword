@@ -253,6 +253,18 @@ test('getAuthConfig validates env vars safely without secrets', () => {
   });
   assert.equal(sameAsHash.ok, false);
   if (!sameAsHash.ok) assert.equal(sameAsHash.missingOrInvalidVar, 'SESSION_SECRET');
+
+  const quotedAndDefaultVersion = getAuthConfig({
+    ADMIN_EMAIL: ' "admin@sword.uz" ',
+    ADMIN_PASSWORD_HASH: '"$argon2id$v=19$m=65536,t=3,p=1$abcdefghijklmnop$1234567890abcdef"',
+    SESSION_SECRET: `'${'x'.repeat(40)}'`,
+  });
+  assert.equal(quotedAndDefaultVersion.ok, true);
+  if (quotedAndDefaultVersion.ok) {
+    assert.equal(quotedAndDefaultVersion.config.adminEmail, 'admin@sword.uz');
+    assert.equal(quotedAndDefaultVersion.config.sessionVersion, '1');
+    assert.equal(quotedAndDefaultVersion.config.adminPasswordHash.startsWith('$argon2id$'), true);
+  }
 });
 
 test('Argon2id credentials and jose sessions enforce email normalization, expiry, and SESSION_VERSION', async () => {

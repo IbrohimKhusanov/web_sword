@@ -127,10 +127,17 @@ export function AdminPage() {
         ok?: boolean;
         admin?: VerifiedAdmin;
         error?: string;
+        missingEnvVar?: string;
+        configReason?: string;
       };
 
       if (res.status === 401) {
         setAuthError('Неверный email или пароль');
+        return;
+      }
+
+      if (res.status === 503 && body.configReason) {
+        setAuthError(`${body.error || 'Серверная авторизация не настроена.'} (${body.configReason})`);
         return;
       }
 
