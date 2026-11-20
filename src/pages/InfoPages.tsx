@@ -24,7 +24,7 @@ export function DeliveryPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <div className="sword-site-container max-w-[960px] py-8 sm:py-12 space-y-8 sm:space-y-10">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.nav.delivery}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
@@ -33,14 +33,14 @@ export function DeliveryPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <section className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-3">
+          <section className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 space-y-3 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
             <h2 className="text-lg font-bold text-[#111214]">{t.checkout.methodDelivery}</h2>
             <p className="text-sm text-[#52565D] leading-relaxed whitespace-pre-line">
               {deliveryInfo || `${t.common.deliveryFeeByManager}. ${t.common.noDataConfigured}`}
             </p>
           </section>
 
-          <section className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-3">
+          <section className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 space-y-3 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
             <h2 className="text-lg font-bold text-[#111214]">{t.pages.paymentTitle}</h2>
             <p className="text-sm text-[#52565D] leading-relaxed whitespace-pre-line">
               {paymentInfo || `${t.checkout.subtitle} ${t.common.noDataConfigured}`}
@@ -65,7 +65,7 @@ export function AboutPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <div className="sword-site-container max-w-[1120px] py-8 sm:py-12 space-y-8 sm:space-y-10">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.home.storyKicker}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
@@ -73,8 +73,8 @@ export function AboutPage() {
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-[#08090A] text-[#F3F1EC] border border-[#25282E] rounded-[6px] overflow-hidden">
-          <div className="lg:col-span-6 min-h-[280px] bg-[#111214]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-[#08090A] text-[#F3F1EC] border border-[#25282E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_18px_48px_rgb(17_18_20_/_12%)]">
+          <div className="lg:col-span-6 min-h-[320px] bg-[#111214]">
             <MediaImage
               src="/assets/aistudio/photo_2026-04-19_10-56-33_0bafeda6.jpg"
               alt={t.pages.aboutTitle}
@@ -115,7 +115,7 @@ export function ContactsPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <div className="sword-site-container max-w-[960px] py-8 sm:py-12 space-y-8 sm:space-y-10">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.nav.contacts}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
@@ -123,7 +123,7 @@ export function ContactsPage() {
           </h1>
         </div>
 
-        <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-6">
+        <div className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 space-y-6 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
           <dl className="divide-y divide-[#ECE9E1] text-sm">
             <div className="py-3.5 flex flex-col sm:flex-row sm:justify-between gap-2">
               <dt className="text-[#52565D]">{t.pages.addressLabel}</dt>
@@ -157,7 +157,7 @@ export function ContactsPage() {
                 href={s.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
+                className="sword-button-primary"
               >
                 <span>{t.pages.mapLinkLabel}</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -183,14 +183,14 @@ export function PrivacyPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <div className="sword-site-container max-w-[960px] py-8 sm:py-12 space-y-8 sm:space-y-10">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.footer.legal}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
             {t.pages.privacyTitle}
           </h1>
         </div>
-        <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8">
+        <div className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
           <p className="text-sm text-[#52565D] leading-relaxed whitespace-pre-line">
             {text || t.common.noDataConfigured}
           </p>
@@ -199,3 +199,4 @@ export function PrivacyPage() {
     </div>
   );
 }
+
