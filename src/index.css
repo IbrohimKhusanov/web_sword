@@ -20,6 +20,7 @@
   --sword-ivory: #f3f1ec;
   --sword-white: #ffffff;
   --sword-brass: #a98956;
+  --sword-brass-light: #c3a674;
 
   --sword-border-light: #dcd8cf;
   --sword-border-dark: #25282e;
@@ -87,7 +88,7 @@
 }
 
 .sword-site-container {
-  width: min(100% - 2rem, var(--sword-container));
+  width: min(calc(100% - 2rem), var(--sword-container));
   margin-inline: auto;
 }
 
@@ -122,7 +123,7 @@
 
 @media (min-width: 640px) {
   .sword-site-container {
-    width: min(100% - 3rem, var(--sword-container));
+    width: min(calc(100% - 3rem), var(--sword-container));
   }
 }
 
