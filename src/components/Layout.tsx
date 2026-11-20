@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { LOCALES, Locale, pickLocalizedField } from '../shared/i18n';
@@ -23,6 +23,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
     bootstrap,
   } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const settings = bootstrap?.settings;
   const brandName = settings?.brandName || 'SWORD';
