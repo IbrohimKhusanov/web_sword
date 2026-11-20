@@ -88,6 +88,7 @@ export interface UiDictionary {
     fallbackNotice: string;
     pageNotFound: string;
     backHome: string;
+    retryAction: string;
   };
   home: {
     eyebrow: string;
@@ -286,6 +287,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Перевод для выбранного языка пока не заполнен — показана доступная версия.',
       pageNotFound: 'Страница не найдена.',
       backHome: 'На главную',
+      retryAction: 'Повторить',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -493,6 +495,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: "Tanlangan til uchun tarjima hali kiritilmagan — mavjud matn ko'rsatilmoqda.",
       pageNotFound: 'Sahifa topilmadi.',
       backHome: 'Bosh sahifaga',
+      retryAction: 'Qayta urinish',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -700,6 +703,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Translation for the selected language is not yet entered — showing available version.',
       pageNotFound: 'Page not found.',
       backHome: 'Back to Home',
+      retryAction: 'Try again',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
