@@ -138,7 +138,7 @@ export function CatalogPage() {
           id="filter-purpose"
           value={purpose}
           onChange={(e) => setPurpose(e.target.value)}
-          className="w-full h-10 px-3 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+          className="sword-field w-full h-11 px-3 text-sm"
         >
           <option value="">{t.catalog.allPurposes}</option>
           <option value="cutting">{t.catalog.purposeCutting}</option>
@@ -156,7 +156,7 @@ export function CatalogPage() {
           id="filter-size"
           value={size}
           onChange={(e) => setSize(e.target.value)}
-          className="w-full h-10 px-3 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] font-mono focus:border-[#111214] focus:outline-none"
+          className="sword-field w-full h-11 px-3 font-mono text-sm"
         >
           <option value="">{t.catalog.allSizes}</option>
           {availableSizes.map((s) => (
@@ -179,7 +179,7 @@ export function CatalogPage() {
           value={minPrice}
           onChange={(e) => setMinPrice(e.target.value)}
           placeholder="0"
-          className="w-full h-10 px-3 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] font-mono tabular-nums focus:border-[#111214] focus:outline-none"
+          className="sword-field w-full h-11 px-3 font-mono text-sm tabular-nums"
         />
       </div>
 
@@ -195,7 +195,7 @@ export function CatalogPage() {
           value={maxPrice}
           onChange={(e) => setMaxPrice(e.target.value)}
           placeholder="5000000"
-          className="w-full h-10 px-3 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] font-mono tabular-nums focus:border-[#111214] focus:outline-none"
+          className="sword-field w-full h-11 px-3 font-mono text-sm tabular-nums"
         />
       </div>
 
@@ -207,7 +207,7 @@ export function CatalogPage() {
           id="filter-sort"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="w-full h-10 px-3 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+          className="sword-field w-full h-11 px-3 text-sm"
         >
           <option value="featured">{t.catalog.sortFeatured}</option>
           <option value="price_asc">{t.catalog.sortPriceAsc}</option>
@@ -216,13 +216,13 @@ export function CatalogPage() {
         </select>
       </div>
 
-      <div className="flex items-center justify-between gap-3 h-10">
-        <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#111214] cursor-pointer">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#111214]">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => setInStockOnly(e.target.checked)}
-            className="w-4 h-4 accent-[#111214] rounded-[2px]"
+            className="h-5 w-5 accent-[#A98956]"
           />
           <span>{t.catalog.onlyInStock}</span>
         </label>
@@ -232,7 +232,7 @@ export function CatalogPage() {
 
   return (
     <div className="bg-[#F3F1EC] min-h-full">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+      <div className="mx-auto max-w-[1280px] space-y-7 px-4 py-10 sm:px-6 sm:py-12 sm:space-y-8">
         {/* Catalog Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#DCD8CF] pb-6">
           <div className="space-y-1.5">
@@ -257,7 +257,7 @@ export function CatalogPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.catalog.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-4 text-sm bg-white text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field sword-search-field h-11 w-full pl-11 pr-4 text-sm"
               />
             </div>
 
@@ -265,12 +265,13 @@ export function CatalogPage() {
               type="button"
               onClick={() => setMobileFiltersOpen((v) => !v)}
               aria-expanded={mobileFiltersOpen}
-              className="lg:hidden inline-flex items-center gap-2 h-11 px-4 text-xs font-semibold bg-[#111214] text-[#F3F1EC] rounded-[4px] whitespace-nowrap shrink-0"
+              aria-controls="catalog-mobile-filters"
+              className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#34373E] bg-[#111214] px-4 text-xs font-semibold text-[#F3F1EC] transition-colors hover:border-[#C3A674] lg:hidden"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.catalog.filtersButton}</span>
               {activeFilterCount > 0 && (
-                <span className="font-mono tabular-nums text-[#A98956]">({activeFilterCount})</span>
+                <span className="font-mono tabular-nums text-[#C3A674]">({activeFilterCount})</span>
               )}
             </button>
           </div>
@@ -278,14 +279,15 @@ export function CatalogPage() {
 
         {/* Category Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Categories">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t.catalog.categoryGroupLabel}>
             <button
               type="button"
               onClick={() => setCategory('')}
-              className={`px-4 py-2 text-xs font-semibold border rounded-[4px] transition-colors whitespace-nowrap ${
+              aria-pressed={category === ''}
+              className={`min-h-11 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                 category === ''
-                  ? 'bg-[#111214] text-[#F3F1EC] border-[#111214]'
-                  : 'bg-white text-[#111214] border-[#DCD8CF] hover:border-[#111214]'
+                  ? 'border-[#111214] bg-[#111214] text-[#F3F1EC]'
+                  : 'border-[#DCD8CF] bg-white text-[#111214] hover:border-[#B99A68]'
               }`}
             >
               {t.catalog.allCategories}
@@ -295,10 +297,11 @@ export function CatalogPage() {
                 key={c.id}
                 type="button"
                 onClick={() => setCategory(c.slug)}
-                className={`px-4 py-2 text-xs font-semibold border rounded-[4px] transition-colors whitespace-nowrap ${
+                aria-pressed={category === c.slug}
+                className={`min-h-11 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                   category === c.slug
-                    ? 'bg-[#111214] text-[#F3F1EC] border-[#111214]'
-                    : 'bg-white text-[#111214] border-[#DCD8CF] hover:border-[#111214]'
+                    ? 'border-[#111214] bg-[#111214] text-[#F3F1EC]'
+                    : 'border-[#DCD8CF] bg-white text-[#111214] hover:border-[#B99A68]'
                 }`}
               >
                 {c.name}
@@ -306,28 +309,28 @@ export function CatalogPage() {
             ))}
           </div>
 
-          <div className="text-xs font-mono tabular-nums text-[#52565D]">
+          <div className="rounded-full border border-[#DFDBD2] bg-white px-4 py-2 text-xs font-mono tabular-nums text-[#52565D]">
             {t.catalog.resultsCount}: <span className="font-semibold text-[#111214]">{items.length}</span>
           </div>
         </div>
 
         {/* Desktop Compact Filter Bar */}
-        <div className="hidden lg:block p-5 bg-white border border-[#DFDBD2] rounded-[6px]">
+        <div className="hidden rounded-2xl border border-[#DFDBD2] bg-white p-5 shadow-[var(--sword-shadow-card)] lg:block">
           {filterControls}
         </div>
 
         {/* Mobile Working Filter Drawer */}
         {mobileFiltersOpen && (
-          <div className="lg:hidden bg-white border border-[#111214] rounded-[6px] p-5 space-y-5">
+          <div id="catalog-mobile-filters" role="region" aria-label={t.catalog.filtersTitle} className="space-y-5 rounded-2xl border border-[#DFDBD2] bg-white p-5 shadow-[var(--sword-shadow-card)] lg:hidden">
             <div className="flex items-center justify-between border-b border-[#ECE9E1] pb-3">
               <span className="text-sm font-bold text-[#111214]">{t.catalog.filtersTitle}</span>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                aria-label="Close filters"
-                className="p-1.5 text-[#52565D] hover:text-[#111214]"
+                aria-label={t.catalog.closeFilters}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#52565D] transition-colors hover:bg-[#F3F1EC] hover:text-[#111214]"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             {filterControls}
@@ -335,14 +338,14 @@ export function CatalogPage() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="px-4 py-2.5 text-xs font-semibold border border-[#D4CFC4] text-[#111214] rounded-[4px]"
+                className="min-h-11 rounded-full border border-[#D4CFC4] px-4 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:border-[#111214]"
               >
                 {t.catalog.resetFilters}
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex-1 py-2.5 text-xs font-semibold bg-[#111214] text-[#F3F1EC] rounded-[4px]"
+                className="min-h-11 flex-1 rounded-full bg-[#111214] py-2.5 text-xs font-semibold text-[#F3F1EC] transition-colors hover:bg-[#303238]"
               >
                 {t.catalog.applyFilters} ({items.length})
               </button>
@@ -351,7 +354,7 @@ export function CatalogPage() {
         )}
 
         {error && (
-          <div className="p-4 bg-white border border-[#8F2428]/35 rounded-[4px] text-sm text-[#8F2428]">
+          <div className="rounded-xl border border-[#8F2428]/35 bg-white p-4 text-sm text-[#8F2428]" role="alert">
             {error}
           </div>
         )}
@@ -359,19 +362,19 @@ export function CatalogPage() {
         {loading ? (
           <div className="py-16 text-sm text-[#52565D]">{t.common.loading}</div>
         ) : items.length === 0 ? (
-          <div className="p-12 bg-white border border-[#DFDBD2] rounded-[6px] text-center space-y-4">
+          <div className="space-y-4 rounded-[22px] border border-[#DFDBD2] bg-white p-8 text-center shadow-[var(--sword-shadow-card)] sm:p-12">
             <h2 className="text-lg font-bold text-[#111214]">{t.catalog.emptyTitle}</h2>
             <p className="text-sm text-[#52565D]">{t.catalog.emptyBody}</p>
             <button
               type="button"
               onClick={resetAll}
-              className="px-6 py-2.5 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
+              className="sword-button-primary"
             >
               {t.catalog.resetFilters}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((prod) => (
               <ProductCard key={prod.id} product={prod} />
             ))}
@@ -381,3 +384,4 @@ export function CatalogPage() {
     </div>
   );
 }
+

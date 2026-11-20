@@ -39,6 +39,14 @@ export function CheckoutPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [successOrder, setSuccessOrder] = useState<OrderSuccessData | null>(null);
 
+  const validationMessages: Record<string, string> = {
+    customerName: t.checkout.nameInvalid,
+    customerPhone: t.checkout.phoneInvalid,
+    region: t.checkout.regionRequired,
+    city: t.checkout.cityRequired,
+    address: t.checkout.addressRequired,
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting || cart.length === 0) return;
@@ -60,11 +68,10 @@ export function CheckoutPage() {
       const nextFields: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? 'form');
-        if (!nextFields[key]) nextFields[key] = issue.message;
+        if (!nextFields[key]) nextFields[key] = validationMessages[key] ?? t.checkout.fieldInvalid;
       }
       setFieldErrors(nextFields);
-      const firstIssue = parsed.error.issues[0];
-      setErrorMsg(firstIssue?.message || 'Please check the required order fields.');
+      setErrorMsg(t.checkout.validationError);
       return;
     }
 
@@ -79,13 +86,13 @@ export function CheckoutPage() {
       });
       const body = await res.json();
       if (!res.ok) {
-        setErrorMsg(body?.error || 'Failed to place order.');
+        setErrorMsg(body?.error || t.checkout.submitError);
         return;
       }
       setSuccessOrder(body as OrderSuccessData);
       clearCart();
     } catch {
-      setErrorMsg('Network error while submitting order.');
+      setErrorMsg(t.checkout.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -94,8 +101,8 @@ export function CheckoutPage() {
   if (successOrder) {
     return (
       <div className="bg-[#F3F1EC] py-12 sm:py-16">
-        <div className="max-w-[760px] mx-auto px-4 sm:px-6">
-          <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-10 space-y-6">
+        <div className="mx-auto max-w-[760px] px-4 sm:px-6">
+          <div className="space-y-6 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-10" role="status">
             <div className="flex items-start gap-3.5">
               <CheckCircle2 className="w-6 h-6 text-[#245C43] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
@@ -136,7 +143,7 @@ export function CheckoutPage() {
             <button
               type="button"
               onClick={() => navigate(localePath('/catalog'))}
-              className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
+              className="sword-button-primary"
             >
               {t.common.backToCatalog}
             </button>
@@ -148,7 +155,7 @@ export function CheckoutPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-10 sm:px-6 sm:py-12">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.cart.title}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
@@ -158,26 +165,26 @@ export function CheckoutPage() {
         </div>
 
         {cart.length === 0 ? (
-          <div className="p-12 bg-white border border-[#DFDBD2] rounded-[6px] text-center space-y-4">
+          <div className="space-y-4 rounded-[22px] border border-[#DFDBD2] bg-white p-8 text-center shadow-[var(--sword-shadow-card)] sm:p-12">
             <p className="text-sm text-[#52565D]">{t.cart.empty}</p>
             <button
               type="button"
               onClick={() => navigate(localePath('/catalog'))}
-              className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px]"
+              className="sword-button-primary"
             >
               {t.cart.continueShopping}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
             <form
               onSubmit={handleSubmit}
-              className="lg:col-span-7 bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-6"
+              className="space-y-6 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8 lg:col-span-7"
             >
               {errorMsg && (
                 <div
                   role="alert"
-                  className="p-3.5 border border-[#8F2428]/40 bg-[#8F2428]/5 rounded-[4px] text-sm text-[#8F2428]"
+                  className="rounded-xl border border-[#8F2428]/40 bg-[#8F2428]/5 p-4 text-sm text-[#8F2428]"
                 >
                   {errorMsg}
                 </div>
@@ -187,14 +194,15 @@ export function CheckoutPage() {
                 <span className="block text-xs font-semibold text-[#111214]">
                   {t.checkout.deliveryMethod}
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setDeliveryMethod('DELIVERY')}
-                    className={`p-3.5 text-left text-sm font-semibold border rounded-[4px] transition-colors ${
+                    aria-pressed={deliveryMethod === 'DELIVERY'}
+                    className={`min-h-14 rounded-xl border p-4 text-left text-sm font-semibold transition-colors ${
                       deliveryMethod === 'DELIVERY'
-                        ? 'border-[#111214] bg-[#111214] text-[#F3F1EC]'
-                        : 'border-[#D4CFC4] bg-[#F3F1EC] text-[#111214] hover:border-[#111214]'
+                        ? 'border-[#A98956] bg-[#A98956] text-[#08090A]'
+                        : 'border-[#D4CFC4] bg-[#F8F7F4] text-[#111214] hover:border-[#A98956]'
                     }`}
                   >
                     {t.checkout.methodDelivery}
@@ -202,10 +210,11 @@ export function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setDeliveryMethod('PICKUP')}
-                    className={`p-3.5 text-left text-sm font-semibold border rounded-[4px] transition-colors ${
+                    aria-pressed={deliveryMethod === 'PICKUP'}
+                    className={`min-h-14 rounded-xl border p-4 text-left text-sm font-semibold transition-colors ${
                       deliveryMethod === 'PICKUP'
-                        ? 'border-[#111214] bg-[#111214] text-[#F3F1EC]'
-                        : 'border-[#D4CFC4] bg-[#F3F1EC] text-[#111214] hover:border-[#111214]'
+                        ? 'border-[#A98956] bg-[#A98956] text-[#08090A]'
+                        : 'border-[#D4CFC4] bg-[#F8F7F4] text-[#111214] hover:border-[#A98956]'
                     }`}
                   >
                     {t.checkout.methodPickup}
@@ -213,7 +222,7 @@ export function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="order-name" className="block text-xs font-semibold text-[#111214] mb-1.5">
                     {t.checkout.customerName} *
@@ -228,12 +237,13 @@ export function CheckoutPage() {
                       setFieldErrors((prev) => ({ ...prev, customerName: '' }));
                     }}
                     aria-invalid={Boolean(fieldErrors.customerName)}
-                    className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] focus:border-[#111214] focus:outline-none ${
+                    aria-describedby={fieldErrors.customerName ? 'order-name-error' : undefined}
+                    className={`sword-field h-12 w-full px-3.5 text-sm ${
                       fieldErrors.customerName ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                     }`}
                   />
                   {fieldErrors.customerName && (
-                    <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerName}</p>
+                    <p id="order-name-error" className="mt-1 text-xs text-[#8F2428]">{fieldErrors.customerName}</p>
                   )}
                 </div>
 
@@ -252,19 +262,20 @@ export function CheckoutPage() {
                     }}
                     placeholder="+998 90 123 45 67"
                     aria-invalid={Boolean(fieldErrors.customerPhone)}
-                    className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] font-mono focus:border-[#111214] focus:outline-none ${
+                    aria-describedby={fieldErrors.customerPhone ? 'order-phone-error' : undefined}
+                    className={`sword-field h-12 w-full px-3.5 font-mono text-sm ${
                       fieldErrors.customerPhone ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                     }`}
                   />
                   {fieldErrors.customerPhone && (
-                    <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerPhone}</p>
+                    <p id="order-phone-error" className="mt-1 text-xs text-[#8F2428]">{fieldErrors.customerPhone}</p>
                   )}
                 </div>
               </div>
 
               {deliveryMethod === 'DELIVERY' && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="order-region"
@@ -282,12 +293,13 @@ export function CheckoutPage() {
                           setFieldErrors((prev) => ({ ...prev, region: '' }));
                         }}
                         aria-invalid={Boolean(fieldErrors.region)}
-                        className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] focus:border-[#111214] focus:outline-none ${
+                        aria-describedby={fieldErrors.region ? 'order-region-error' : undefined}
+                        className={`sword-field h-12 w-full px-3.5 text-sm ${
                           fieldErrors.region ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                         }`}
                       />
                       {fieldErrors.region && (
-                        <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.region}</p>
+                        <p id="order-region-error" className="mt-1 text-xs text-[#8F2428]">{fieldErrors.region}</p>
                       )}
                     </div>
                     <div>
@@ -307,12 +319,13 @@ export function CheckoutPage() {
                           setFieldErrors((prev) => ({ ...prev, city: '' }));
                         }}
                         aria-invalid={Boolean(fieldErrors.city)}
-                        className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] focus:border-[#111214] focus:outline-none ${
+                        aria-describedby={fieldErrors.city ? 'order-city-error' : undefined}
+                        className={`sword-field h-12 w-full px-3.5 text-sm ${
                           fieldErrors.city ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                         }`}
                       />
                       {fieldErrors.city && (
-                        <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.city}</p>
+                        <p id="order-city-error" className="mt-1 text-xs text-[#8F2428]">{fieldErrors.city}</p>
                       )}
                     </div>
                   </div>
@@ -333,12 +346,13 @@ export function CheckoutPage() {
                         setFieldErrors((prev) => ({ ...prev, address: '' }));
                       }}
                       aria-invalid={Boolean(fieldErrors.address)}
-                      className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] focus:border-[#111214] focus:outline-none ${
+                      aria-describedby={fieldErrors.address ? 'order-address-error' : undefined}
+                      className={`sword-field h-12 w-full px-3.5 text-sm ${
                         fieldErrors.address ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                       }`}
                     />
                     {fieldErrors.address && (
-                      <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.address}</p>
+                      <p id="order-address-error" className="mt-1 text-xs text-[#8F2428]">{fieldErrors.address}</p>
                     )}
                   </div>
                 </div>
@@ -353,21 +367,21 @@ export function CheckoutPage() {
                   rows={3}
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  className="w-full p-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                  className="sword-field min-h-28 w-full resize-y p-3.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 px-6 text-sm font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] disabled:bg-[#80868E] rounded-[4px] transition-colors"
+                className="sword-button-primary w-full"
               >
                 {submitting ? t.checkout.submitting : t.checkout.submitOrder}
               </button>
             </form>
 
             {/* Order Summary */}
-            <div className="lg:col-span-5 bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-5 lg:sticky lg:top-24">
+            <div className="space-y-5 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
               <h2 className="text-lg font-bold text-[#111214]">{t.checkout.orderSummary}</h2>
               <ul className="divide-y divide-[#ECE9E1]">
                 {cart.map((item) => (
@@ -378,14 +392,14 @@ export function CheckoutPage() {
                         {formatUzs(item.priceUzs)}
                       </div>
                     </div>
-                    <div className="inline-flex items-center border border-[#D4CFC4] bg-[#F3F1EC] rounded-[4px]">
+                    <div className="inline-flex items-center rounded-full border border-[#D4CFC4] bg-[#F3F1EC] p-0.5">
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(item.productId, item.quantity - 1)}
-                        aria-label={`Decrease ${item.name}`}
-                        className="w-8 h-8 flex items-center justify-center hover:bg-[#E5E1D7]"
+                        aria-label={`${t.product.decreaseQuantity}: ${item.name}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#E5E1D7]"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <span className="w-8 text-center font-mono tabular-nums text-xs">
                         {item.quantity}
@@ -393,19 +407,19 @@ export function CheckoutPage() {
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(item.productId, item.quantity + 1)}
-                        aria-label={`Increase ${item.name}`}
-                        className="w-8 h-8 flex items-center justify-center hover:bg-[#E5E1D7]"
+                        aria-label={`${t.product.increaseQuantity}: ${item.name}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-[#E5E1D7]"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productId)}
-                      aria-label={`Remove ${item.name}`}
-                      className="p-1.5 text-[#52565D] hover:text-[#8F2428]"
+                      aria-label={`${t.cart.remove}: ${item.name}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#52565D] transition-colors hover:bg-[#F8ECEC] hover:text-[#8F2428]"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -425,3 +439,4 @@ export function CheckoutPage() {
     </div>
   );
 }
+

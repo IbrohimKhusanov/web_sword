@@ -78,7 +78,7 @@ export function HomePage() {
     : '';
 
   const formatServicePrice = (srv?: (typeof services)[number]) => {
-    if (!srv) return t.common.priceAfterInspection;
+    if (!srv) return '';
     if (srv.priceUzs !== null) return formatUzs(srv.priceUzs);
     return srv.priceNoteMode === 'AFTER_DIAGNOSTICS'
       ? t.common.priceAfterDiagnostics
@@ -88,7 +88,7 @@ export function HomePage() {
   return (
     <div className="bg-[#F3F1EC] text-[#111214]">
       {/* 1. Fullscreen Dark Steel Hero */}
-      <section className="relative bg-[#08090A] text-[#F3F1EC] overflow-hidden border-b border-[#23262B]">
+      <section className="relative isolate overflow-hidden border-b border-[#303238] bg-[#08090A] text-[#F3F1EC]">
         {/* Subtle blade-edge diagonal architectural vector lines */}
         <svg
           aria-hidden="true"
@@ -115,24 +115,27 @@ export function HomePage() {
           />
         </svg>
 
-        <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16 min-h-[calc(100svh-4rem)] flex items-center">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6 sword-enter">
-              <div className="sword-kicker text-[#A8ADB3]">{t.home.eyebrow}</div>
+        <div className="relative mx-auto flex min-h-[calc(100svh-4.25rem)] max-w-[1280px] items-center px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+          <div className="grid w-full grid-cols-1 items-center gap-9 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-6 sword-enter lg:col-span-6 lg:space-y-7">
+              <div className="inline-flex items-center gap-3 text-[#C3A674]">
+                <span className="h-px w-8 bg-[#A98956]" aria-hidden="true" />
+                <span className="sword-kicker">{t.home.eyebrow}</span>
+              </div>
 
-              <h1 className="text-[clamp(2.25rem,4.5vw,4.125rem)] font-extrabold tracking-[-0.025em] text-white leading-[1.06] max-w-xl">
+              <h1 className="max-w-xl text-[clamp(2.5rem,5.4vw,5.25rem)] font-extrabold leading-[1.01] tracking-[-0.045em] text-white">
                 {t.home.heroTitle}
               </h1>
 
-              <p className="text-base sm:text-[17px] text-[#A8ADB3] leading-relaxed max-w-lg">
+              <p className="max-w-lg text-base leading-relaxed text-[#C1C4C9] sm:text-lg">
                 {t.home.heroSubtitle}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => navigate(localePath('/catalog'))}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white rounded-[4px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="sword-button-primary"
                 >
                   <span>{t.home.ctaCatalog}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -140,7 +143,7 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => navigate(localePath('/services/sharpening'))}
-                  className="inline-flex items-center px-6 py-3.5 text-sm font-semibold border border-[#343840] text-[#F3F1EC] hover:border-[#A98956] hover:text-white rounded-[4px] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="sword-button-secondary"
                 >
                   {t.home.ctaBooking}
                 </button>
@@ -148,7 +151,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] lg:aspect-[5/4] bg-[#111214] border border-[#25282E] rounded-[6px] overflow-hidden">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-[#373A40] bg-[#111214] shadow-[var(--sword-shadow-card)] lg:aspect-[5/4]">
                 <MediaImage
                   src="/assets/aistudio/IMG_0080_9106cbf1.JPG"
                   alt={t.home.heroTitle}
@@ -158,7 +161,7 @@ export function HomePage() {
                 {/* Subtle measured edge vignette for contrast and blade motif */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090A]/45 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090A]/60 via-transparent to-transparent"
                 />
                 <div
                   aria-hidden="true"
@@ -171,7 +174,7 @@ export function HomePage() {
       </section>
 
       {/* 2. Confirmed Advantages Strip */}
-      <section className="bg-[#111214] text-[#F3F1EC] border-b border-[#25282E]">
+      <section className="border-b border-[#303238] bg-[#111214] text-[#F3F1EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-[#25282E]">
           {[
             { num: '01', text: t.home.advantage1Title },
@@ -193,15 +196,18 @@ export function HomePage() {
       </section>
 
       {bootstrapError && (
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-8">
-          <div className="p-4 border border-[#8F2428]/35 bg-white rounded-[4px] flex items-center justify-between gap-4">
-            <p className="text-sm text-[#8F2428]">{bootstrapError}</p>
+        <div className="mx-auto max-w-[1280px] px-4 pt-8 sm:px-6">
+          <div
+            className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#8F2428]/35 bg-white p-4 shadow-[var(--sword-shadow-card)] sm:flex-row sm:items-center"
+            role="alert"
+          >
+            <p className="min-w-0 text-sm text-[#8F2428]">{bootstrapError}</p>
             <button
               type="button"
               onClick={() => void reloadBootstrap()}
-              className="px-4 py-2 text-xs font-semibold bg-[#111214] text-white rounded-[4px]"
+              className="min-h-10 shrink-0 rounded-full bg-[#111214] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#303238]"
             >
-              Retry
+              {t.common.retryAction}
             </button>
           </div>
         </div>
@@ -209,7 +215,7 @@ export function HomePage() {
 
       {/* 3. Three Editorial Category Cards */}
       {editorialCategories.length > 0 && (
-        <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-8">
+        <section className="mx-auto max-w-[1280px] space-y-8 px-4 py-16 sm:px-6 sm:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DCD8CF] pb-5">
             <div className="space-y-1.5">
               <div className="sword-kicker text-[#52565D]">{t.home.categoriesKicker}</div>
@@ -230,7 +236,7 @@ export function HomePage() {
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {editorialCategories.map((cat) => (
               <a
                 key={cat.id}
@@ -239,9 +245,9 @@ export function HomePage() {
                   e.preventDefault();
                   navigate(`${localePath('/catalog')}?category=${encodeURIComponent(cat.slug)}`);
                 }}
-                className="group flex flex-col bg-white border border-[#DFDBD2] rounded-[6px] overflow-hidden hover:border-[#111214] transition-colors duration-200"
+                className="group flex min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-[#DFDBD2] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B99A68] hover:shadow-[var(--sword-shadow-card)] sm:gap-5 sm:p-5"
               >
-                <div className="relative aspect-[4/3] bg-[#111214] overflow-hidden">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-[#E5E0D6] bg-[#111214] sm:h-24 sm:w-24">
                   <MediaImage
                     src={getCategoryImage(cat.slug)}
                     alt={cat.name}
@@ -249,7 +255,7 @@ export function HomePage() {
                     className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="p-5 sm:p-6 flex items-center justify-between gap-4 flex-1">
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 sm:gap-4">
                   <div className="space-y-1 min-w-0">
                     <h3 className="text-lg font-bold text-[#111214] leading-snug">{cat.name}</h3>
                     {cat.description && (
@@ -270,7 +276,7 @@ export function HomePage() {
       )}
 
       {/* 4. Bestsellers Grid (real products from DB) */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16 sm:pb-20 space-y-8">
+      <section className="mx-auto max-w-[1280px] space-y-8 px-4 pb-16 sm:px-6 sm:pb-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DCD8CF] pb-5">
           <div className="space-y-1.5">
             <div className="sword-kicker text-[#52565D]">{t.home.featuredKicker}</div>
@@ -294,7 +300,7 @@ export function HomePage() {
         {bootstrapLoading && featured.length === 0 ? (
           <div className="py-12 text-sm text-[#52565D]">{t.common.loading}</div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {featured.map((prod) => (
               <ProductCard key={prod.id} product={prod} />
             ))}
@@ -303,10 +309,10 @@ export function HomePage() {
       </section>
 
       {/* 5. Brand Story (Wide Monochrome Dark Steel Block) */}
-      <section className="relative bg-[#08090A] text-[#F3F1EC] border-y border-[#23262B] overflow-hidden">
+      <section className="relative overflow-hidden border-y border-[#303238] bg-[#08090A] text-[#F3F1EC]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] bg-[#111214] border border-[#25282E] rounded-[6px] overflow-hidden">
+            <div className="aspect-[4/3] overflow-hidden rounded-[22px] border border-[#373A40] bg-[#111214]">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-56-27_d742b919.jpg"
                 alt={t.home.storyTitle}
@@ -327,7 +333,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate(localePath('/about'))}
-                className="inline-flex items-center gap-2.5 px-6 py-3 text-sm font-semibold border border-[#343840] text-[#F3F1EC] hover:border-[#F3F1EC] hover:bg-[#111214] rounded-[4px] transition-colors duration-150"
+                className="sword-button-secondary"
               >
                 <span>{t.home.storyCta}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -338,7 +344,7 @@ export function HomePage() {
       </section>
 
       {/* 6. Sharpening & Repair (Two large visual blocks + 3-step workflow) */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-10">
+      <section className="mx-auto max-w-[1280px] space-y-10 px-4 py-16 sm:px-6 sm:py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DCD8CF] pb-5">
           <div className="space-y-1.5">
             <div className="sword-kicker text-[#52565D]">{t.home.servicesKicker}</div>
@@ -351,7 +357,7 @@ export function HomePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Sharpening Visual Block */}
-          <div className="flex flex-col bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-[6px] overflow-hidden">
+          <div className="flex flex-col overflow-hidden rounded-[22px] border border-[#34373E] bg-[#111214] text-[#F3F1EC] shadow-[var(--sword-shadow-card)]">
             <div className="aspect-[16/10] bg-[#181A1E] overflow-hidden">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-55-37_0fbeed46.jpg"
@@ -361,14 +367,12 @@ export function HomePage() {
             </div>
             <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between gap-6">
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3 text-xs text-[#A8ADB3] font-mono tabular-nums">
-                  <span>
-                    {sharpeningService
-                      ? `${sharpeningService.durationMinutes} ${t.common.minutesShort}`
-                      : `45 ${t.common.minutesShort}`}
-                  </span>
-                  <span className="text-[#A98956]">{formatServicePrice(sharpeningService)}</span>
-                </div>
+                {sharpeningService && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#C1C4C9]">
+                    <span>{`${sharpeningService.durationMinutes} ${t.common.minutesShort}`}</span>
+                    <span className="text-[#C3A674]">{formatServicePrice(sharpeningService)}</span>
+                  </div>
+                )}
                 <h3 className="text-xl sm:text-2xl font-bold text-white">
                   {sharpeningService?.name || t.home.sharpeningCardTitle}
                 </h3>
@@ -387,7 +391,7 @@ export function HomePage() {
                         : localePath('/booking')
                     )
                   }
-                  className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white rounded-[4px] transition-colors whitespace-nowrap"
+                  className="sword-button-primary"
                 >
                   <span>{t.services.bookNow}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -407,7 +411,7 @@ export function HomePage() {
           </div>
 
           {/* Repair Visual Block */}
-          <div className="flex flex-col bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-[6px] overflow-hidden">
+          <div className="flex flex-col overflow-hidden rounded-[22px] border border-[#34373E] bg-[#111214] text-[#F3F1EC] shadow-[var(--sword-shadow-card)]">
             <div className="aspect-[16/10] bg-[#181A1E] overflow-hidden">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-56-06_0f105e18.jpg"
@@ -417,14 +421,12 @@ export function HomePage() {
             </div>
             <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between gap-6">
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3 text-xs text-[#A8ADB3] font-mono tabular-nums">
-                  <span>
-                    {repairService
-                      ? `${repairService.durationMinutes} ${t.common.minutesShort}`
-                      : `60 ${t.common.minutesShort}`}
-                  </span>
-                  <span className="text-[#A98956]">{formatServicePrice(repairService)}</span>
-                </div>
+                {repairService && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#C1C4C9]">
+                    <span>{`${repairService.durationMinutes} ${t.common.minutesShort}`}</span>
+                    <span className="text-[#C3A674]">{formatServicePrice(repairService)}</span>
+                  </div>
+                )}
                 <h3 className="text-xl sm:text-2xl font-bold text-white">
                   {repairService?.name || t.home.repairCardTitle}
                 </h3>
@@ -443,7 +445,7 @@ export function HomePage() {
                         : localePath('/booking')
                     )
                   }
-                  className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white rounded-[4px] transition-colors whitespace-nowrap"
+                  className="sword-button-primary"
                 >
                   <span>{t.services.bookNow}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -464,7 +466,7 @@ export function HomePage() {
         </div>
 
         {/* 3-Step Real Workshop Process */}
-        <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#E6E2D9]">
+        <div className="grid grid-cols-1 gap-6 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[#E6E2D9]">
           {[
             { step: '01', label: t.home.serviceStep1 },
             { step: '02', label: t.home.serviceStep2 },
@@ -491,8 +493,8 @@ export function HomePage() {
       </section>
 
       {/* 7. Delivery & Contacts Light Block */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
-        <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <section className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-20">
+        <div className="grid grid-cols-1 items-start gap-8 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8 lg:grid-cols-12 lg:p-10">
           <div className="lg:col-span-5 space-y-3">
             <div className="sword-kicker text-[#52565D]">{t.home.contactsKicker}</div>
             <h2 className="text-2xl font-bold tracking-tight text-[#111214]">
@@ -505,14 +507,14 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate(localePath('/delivery'))}
-                className="px-5 py-2.5 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors whitespace-nowrap"
+                className="min-h-11 rounded-full bg-[#111214] px-5 py-2.5 text-xs font-semibold text-[#F3F1EC] transition-colors hover:bg-[#303238]"
               >
                 {t.nav.delivery}
               </button>
               <button
                 type="button"
                 onClick={() => navigate(localePath('/contacts'))}
-                className="px-5 py-2.5 text-xs font-semibold border border-[#D4CFC4] text-[#111214] hover:border-[#111214] rounded-[4px] transition-colors whitespace-nowrap"
+                className="min-h-11 rounded-full border border-[#D4CFC4] px-5 py-2.5 text-xs font-semibold text-[#111214] transition-colors hover:border-[#111214]"
               >
                 {t.nav.contacts}
               </button>
@@ -550,3 +552,4 @@ export function HomePage() {
     </div>
   );
 }
+

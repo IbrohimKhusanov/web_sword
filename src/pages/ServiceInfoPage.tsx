@@ -44,8 +44,8 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-[6px] overflow-hidden">
+      <div className="sword-site-container max-w-[1280px] py-8 sm:py-12 space-y-8 sm:space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_18px_48px_rgb(17_18_20_/_10%)]">
           <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
             <div className="flex flex-wrap items-center gap-2 sword-kicker text-[#A8ADB3]">
               <span>{t.home.servicesKicker}</span>
@@ -97,7 +97,7 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
                 <button
                   type="button"
                   onClick={() => handleProceedToBooking()}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white rounded-[4px] transition-colors"
+                  className="sword-button-primary"
                 >
                   <span>{t.services.bookNow}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
         </div>
 
         {/* 3-Step Workflow Strip */}
-        <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#E6E2D9]">
+        <div className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#E6E2D9] shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
           {[
             { step: '01', label: t.home.serviceStep1 },
             { step: '02', label: t.home.serviceStep2 },
@@ -145,7 +145,7 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
         {mode === 'REPAIR' && (
           <form
             onSubmit={handleProceedToBooking}
-            className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 max-w-2xl space-y-5"
+            className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-8 max-w-2xl space-y-5 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]"
           >
             <div className="space-y-1.5">
               <h2 className="text-xl font-bold text-[#111214]">{t.services.repairPreFormTitle}</h2>
@@ -161,7 +161,7 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
                 value={toolModel}
                 onChange={(e) => setToolModel(e.target.value)}
                 placeholder="Wahl / Moser / BaByliss / JRL..."
-                className="w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full h-11 px-3.5 text-sm bg-[#F3F1EC]"
               />
             </div>
             <div>
@@ -176,12 +176,12 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
                 rows={3}
                 value={problemDescription}
                 onChange={(e) => setProblemDescription(e.target.value)}
-                className="w-full p-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full p-3.5 text-sm bg-[#F3F1EC]"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
+              className="sword-button-primary"
             >
               <span>{t.services.bookNow}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -192,3 +192,4 @@ export function ServiceInfoPage({ mode }: { mode: 'SHARPENING' | 'REPAIR' }) {
     </div>
   );
 }
+

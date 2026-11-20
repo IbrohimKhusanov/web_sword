@@ -128,9 +128,9 @@ export function BookingPage() {
 
   if (successBooking) {
     return (
-      <div className="bg-[#F3F1EC] py-12 sm:py-16">
-        <div className="max-w-[720px] mx-auto px-4 sm:px-6">
-          <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-10 space-y-6">
+      <div className="bg-[#F3F1EC] py-10 sm:py-14">
+        <div className="sword-site-container max-w-[720px]">
+          <div className="bg-white border border-[#DFDBD2] rounded-2xl p-6 sm:p-10 space-y-6 shadow-[0_16px_40px_rgb(17_18_20_/_7%)]">
             <div className="flex items-start gap-3.5">
               <CheckCircle2 className="w-6 h-6 text-[#245C43] shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
@@ -167,7 +167,7 @@ export function BookingPage() {
             <button
               type="button"
               onClick={() => navigate(localePath('/'))}
-              className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] rounded-[4px] transition-colors"
+              className="sword-button-primary"
             >
               {t.common.backToCatalog}
             </button>
@@ -179,7 +179,7 @@ export function BookingPage() {
 
   return (
     <div className="bg-[#F3F1EC]">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+      <div className="sword-site-container max-w-[1120px] py-8 sm:py-12 space-y-8 sm:space-y-10">
         <div className="border-b border-[#DCD8CF] pb-5 space-y-1.5">
           <div className="sword-kicker text-[#52565D]">{t.home.servicesKicker}</div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#111214]">
@@ -189,7 +189,7 @@ export function BookingPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-7 bg-white border border-[#DFDBD2] rounded-2xl p-5 sm:p-8 space-y-6 shadow-[0_12px_32px_rgb(17_18_20_/_5%)]">
             {errorMsg && (
               <div
                 role="alert"
@@ -208,7 +208,7 @@ export function BookingPage() {
                 id="booking-service"
                 value={selectedServiceId ?? ''}
                 onChange={(e) => setSelectedServiceId(Number(e.target.value))}
-                className="w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full h-11 px-3.5 text-sm bg-[#F3F1EC]"
               >
                 {services.map((srv) => (
                   <option key={srv.id} value={srv.id}>
@@ -233,25 +233,25 @@ export function BookingPage() {
                 min={todayTashkent}
                 value={dateLocal}
                 onChange={(e) => setDateLocal(e.target.value)}
-                className="w-full sm:w-64 h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] font-mono focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full sm:w-64 h-11 px-3.5 text-sm bg-[#F3F1EC] font-mono"
               />
             </div>
 
             {/* Available slots */}
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#111214]">
+              <div id="booking-time-label" className="flex items-center gap-2 text-xs font-semibold text-[#111214]">
                 <Clock className="w-4 h-4 text-[#8E6F3E]" aria-hidden="true" />
                 <span>{t.booking.selectTime}</span>
               </div>
 
               {slotsLoading ? (
-                <div className="text-sm text-[#52565D] py-3">{t.common.loading}</div>
+                <div role="status" aria-live="polite" className="text-sm text-[#52565D] py-3">{t.common.loading}</div>
               ) : slots.length === 0 ? (
-                <div className="p-4 bg-[#F3F1EC] border border-[#DCD8CF] rounded-[4px] text-sm text-[#52565D]">
+                <div aria-live="polite" className="p-4 bg-[#F3F1EC] border border-[#DCD8CF] rounded-xl text-sm text-[#52565D]">
                   {t.booking.noSlotsForDate}
                 </div>
               ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                <div role="group" aria-labelledby="booking-time-label" className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                   {slots.map((slot) => {
                     const selected = selectedTime === slot.startTimeLocal;
                     return (
@@ -263,7 +263,7 @@ export function BookingPage() {
                           setFieldErrors((prev) => ({ ...prev, startTimeLocal: '' }));
                         }}
                         aria-pressed={selected}
-                        className={`h-11 px-3 text-xs font-mono tabular-nums font-semibold border rounded-[4px] transition-colors ${
+                        className={`min-h-11 px-3 text-xs font-mono tabular-nums font-semibold border rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A98956] ${
                           selected
                             ? 'bg-[#111214] text-white border-[#111214] ring-2 ring-[#A98956]'
                             : 'bg-[#F3F1EC] text-[#111214] border-[#D4CFC4] hover:border-[#111214] hover:bg-white'
@@ -276,7 +276,7 @@ export function BookingPage() {
                 </div>
               )}
               {fieldErrors.startTimeLocal && (
-                <p className="text-xs text-[#8F2428]">{fieldErrors.startTimeLocal}</p>
+                <p id="booking-time-error" role="alert" className="text-xs text-[#8F2428]">{fieldErrors.startTimeLocal}</p>
               )}
             </div>
 
@@ -296,12 +296,13 @@ export function BookingPage() {
                     setFieldErrors((prev) => ({ ...prev, customerName: '' }));
                   }}
                   aria-invalid={Boolean(fieldErrors.customerName)}
-                  className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] focus:border-[#111214] focus:outline-none ${
+                  aria-describedby={fieldErrors.customerName ? 'booking-name-error' : undefined}
+                  className={`sword-field w-full h-11 px-3.5 text-sm bg-[#F3F1EC] ${
                     fieldErrors.customerName ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                   }`}
                 />
                 {fieldErrors.customerName && (
-                  <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerName}</p>
+                  <p id="booking-name-error" className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerName}</p>
                 )}
               </div>
 
@@ -323,12 +324,13 @@ export function BookingPage() {
                   }}
                   placeholder="+998 90 123 45 67"
                   aria-invalid={Boolean(fieldErrors.customerPhone)}
-                  className={`w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border rounded-[4px] font-mono focus:border-[#111214] focus:outline-none ${
+                  aria-describedby={fieldErrors.customerPhone ? 'booking-phone-error' : undefined}
+                  className={`sword-field w-full h-11 px-3.5 text-sm bg-[#F3F1EC] font-mono ${
                     fieldErrors.customerPhone ? 'border-[#8F2428]' : 'border-[#D4CFC4]'
                   }`}
                 />
                 {fieldErrors.customerPhone && (
-                  <p className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerPhone}</p>
+                  <p id="booking-phone-error" className="text-xs text-[#8F2428] mt-1">{fieldErrors.customerPhone}</p>
                 )}
               </div>
             </div>
@@ -342,7 +344,7 @@ export function BookingPage() {
                 type="text"
                 value={toolModel}
                 onChange={(e) => setToolModel(e.target.value)}
-                className="w-full h-11 px-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full h-11 px-3.5 text-sm bg-[#F3F1EC]"
               />
             </div>
 
@@ -358,21 +360,21 @@ export function BookingPage() {
                 rows={3}
                 value={problemDescription}
                 onChange={(e) => setProblemDescription(e.target.value)}
-                className="w-full p-3.5 text-sm bg-[#F3F1EC] text-[#111214] border border-[#D4CFC4] rounded-[4px] focus:border-[#111214] focus:outline-none"
+                className="sword-field w-full p-3.5 text-sm bg-[#F3F1EC]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || !selectedTime}
-              className="w-full h-12 px-6 text-sm font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] disabled:bg-[#DFDBD2] disabled:text-[#6B6F76] disabled:cursor-not-allowed rounded-[4px] transition-colors"
+              className="sword-button-primary w-full"
             >
               {submitting ? t.booking.submitting : t.booking.submitBooking}
             </button>
           </div>
 
           {/* Summary panel */}
-          <div className="lg:col-span-5 bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-[6px] p-6 sm:p-8 space-y-5 lg:sticky lg:top-24">
+          <div className="lg:col-span-5 bg-[#111214] text-[#F3F1EC] border border-[#25282E] rounded-2xl p-6 sm:p-8 space-y-5 lg:sticky lg:top-24 shadow-[0_18px_48px_rgb(17_18_20_/_12%)]">
             {activeService ? (
               <>
                 <div className="space-y-2">
@@ -421,3 +423,4 @@ export function BookingPage() {
     </div>
   );
 }
+

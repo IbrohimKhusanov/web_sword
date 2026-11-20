@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { LOCALES, Locale, pickLocalizedField } from '../shared/i18n';
@@ -23,6 +23,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
     bootstrap,
   } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const settings = bootstrap?.settings;
   const brandName = settings?.brandName || 'SWORD';
@@ -50,25 +54,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F1EC] text-[#111214]">
-      {/* Dark compact sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#08090A]/95 backdrop-blur-md border-b border-[#23262B] text-[#F3F1EC]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
-          {/* Left: Original transparent white SWORD logo */}
+      <header className="sticky top-0 z-40 border-b border-[#303238] bg-[#08090A]/95 text-[#F3F1EC] shadow-[var(--sword-shadow-header)] backdrop-blur-xl">
+        <div className="sword-site-container flex h-[68px] items-center justify-between gap-3 lg:gap-6">
           <a
             href={localePath('/')}
             onClick={(e) => handleLinkClick(e, localePath('/'))}
-            aria-label={`${brandName} — Home`}
-            className="flex items-center shrink-0 py-1 focus-visible:outline-[#A98956]"
+            aria-label={brandName}
+            className="flex shrink-0 items-center py-1"
           >
             <img
               src="/assets/sword-logo-white.png"
               alt={brandName}
-              className="h-7 sm:h-8 w-auto object-contain select-none"
+              className="h-7 w-auto select-none object-contain sm:h-8"
             />
           </a>
 
-          {/* Center: Clean single-line navigation */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium" aria-label="Primary">
+          <nav
+            className="hidden items-center gap-5 text-[13px] font-medium xl:gap-7 lg:flex"
+            aria-label={t.nav.primaryNavigation}
+          >
             {navLinks.map((item) => {
               const isActive =
                 routeSubpath === item.match ||
@@ -78,17 +82,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   key={item.path}
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className={`relative py-1 transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative shrink-0 whitespace-nowrap py-2 transition-colors duration-150 ${
                     isActive
                       ? 'text-white'
-                      : 'text-[#A8ADB3] hover:text-white'
+                      : 'text-[#B9BDC2] hover:text-white'
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#A98956]"
+                      className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#A98956]"
                     />
                   )}
                 </a>
@@ -96,12 +101,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          {/* Right: Languages, Cart, Admin & mobile trigger */}
-          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {settings?.phone && (
+              <a
+                href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
+                className="hidden flex-col leading-tight text-[#F3F1EC] transition-colors hover:text-[#C3A674] xl:flex"
+              >
+                <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#A8ADB3]">
+                  {t.pages.phoneLabel}
+                </span>
+                <span className="mt-1 font-mono text-xs tabular-nums">{settings.phone}</span>
+              </a>
+            )}
+
             <div
-              className="hidden sm:flex items-center gap-1.5 border-r border-[#23262B] pr-3.5"
+              className="hidden items-center gap-1.5 border-r border-[#303238] pr-3.5 sm:flex"
               role="group"
-              aria-label="Language"
+              aria-label={t.nav.language}
             >
               {LOCALES.map((loc, idx) => (
                 <React.Fragment key={loc}>
@@ -115,9 +131,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     onClick={() => switchLocale(loc)}
                     className={`uppercase font-mono text-xs px-1 py-0.5 transition-colors duration-150 whitespace-nowrap shrink-0 ${
                       locale === loc
-                        ? 'text-white font-semibold underline decoration-[#A98956] underline-offset-4'
-                        : 'text-[#A8ADB3] hover:text-white'
+                        ? 'text-white font-semibold underline decoration-[#C3A674] underline-offset-4'
+                        : 'text-[#B9BDC2] hover:text-white'
                     }`}
+                    aria-pressed={locale === loc}
                   >
                     {loc}
                   </button>
@@ -129,35 +146,39 @@ export function Layout({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setCartDrawerOpen(true)}
               aria-label={`${t.nav.cart} (${cartCount})`}
-              className="inline-flex items-center gap-2 h-9 px-3.5 sm:px-4 text-xs font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white rounded-[4px] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="sword-header-action"
             >
-              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">{t.nav.cart}</span>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t.nav.cart}</span>
               <span className="font-mono tabular-nums">({cartCount})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden h-9 w-9 inline-flex items-center justify-center border border-[#2A2D34] bg-[#111214] text-[#F3F1EC] rounded-[4px] hover:border-[#A8ADB3] transition-colors"
+              aria-controls="mobile-site-navigation"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#34373E] bg-[#111214] text-[#F3F1EC] transition-colors hover:border-[#C3A674] lg:hidden"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile navigation drawer — flows cleanly inside header without covering screen uncontrollably */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#23262B] bg-[#111214] px-4 py-4 space-y-4">
-            <nav className="grid grid-cols-1 divide-y divide-[#23262B]" aria-label="Mobile Primary">
+          <div id="mobile-site-navigation" className="border-t border-[#303238] bg-[#111214] px-4 py-4 sm:px-6 lg:hidden">
+            <nav className="sword-site-container grid grid-cols-1 divide-y divide-[#303238]" aria-label={t.nav.mobileNavigation}>
               {navLinks.map((item) => (
                 <a
                   key={item.path}
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className="py-3 text-sm font-medium text-[#F3F1EC] hover:text-[#A98956] transition-colors flex items-center justify-between"
+                  className="flex min-h-12 items-center justify-between py-3 text-sm font-medium text-[#F3F1EC] transition-colors hover:text-[#C3A674]"
                 >
                   <span>{item.label}</span>
                   <span className="text-xs font-mono text-[#A8ADB3]">→</span>
@@ -165,8 +186,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
 
-            <div className="pt-2 border-t border-[#23262B] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2" role="group" aria-label="Mobile Language">
+            <div className="sword-site-container flex flex-wrap items-center justify-between gap-3 border-t border-[#303238] pt-4">
+              <div className="flex items-center gap-2" role="group" aria-label={t.nav.language}>
                 {LOCALES.map((loc) => (
                   <button
                     key={loc}
@@ -175,10 +196,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       setMobileMenuOpen(false);
                       switchLocale(loc);
                     }}
-                    className={`uppercase font-mono text-xs px-2.5 py-1.5 rounded-[4px] border transition-colors ${
+                    aria-pressed={locale === loc}
+                    className={`min-h-10 rounded-full border px-3 font-mono text-xs uppercase transition-colors ${
                       locale === loc
-                        ? 'bg-[#F3F1EC] text-[#111214] border-[#F3F1EC] font-semibold'
-                        : 'border-[#2A2D34] text-[#A8ADB3] hover:text-white'
+                        ? 'border-[#C3A674] bg-[#C3A674] font-semibold text-[#08090A]'
+                        : 'border-[#3B3E45] text-[#C1C4C9] hover:border-[#C3A674] hover:text-white'
                     }`}
                   >
                     {loc}
@@ -186,7 +208,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 ))}
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-[#A8ADB3]">
+              <div className="flex items-center gap-5 text-xs text-[#B9BDC2]">
                 <a
                   href={localePath('/delivery')}
                   onClick={(e) => handleLinkClick(e, localePath('/delivery'))}
@@ -210,8 +232,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       {/* Dark Structured Footer */}
-      <footer className="bg-[#08090A] text-[#F3F1EC] border-t border-[#23262B]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+      <footer className="border-t border-[#303238] bg-[#08090A] text-[#F3F1EC]">
+        <div className="sword-site-container grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 sm:py-14 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-4">
             <a
               href={localePath('/')}
@@ -232,10 +254,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   key={loc}
                   type="button"
                   onClick={() => switchLocale(loc)}
+                  aria-pressed={locale === loc}
                   className={`text-xs transition-colors ${
                     locale === loc
-                      ? 'text-white font-semibold underline decoration-[#A98956] underline-offset-4'
-                      : 'text-[#A8ADB3] hover:text-white'
+                      ? 'text-white font-semibold underline decoration-[#C3A674] underline-offset-4'
+                      : 'text-[#B9BDC2] hover:text-white'
                   }`}
                 >
                   {LOCALE_LABELS[loc]}
@@ -324,12 +347,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </li>
               {settings?.telegramHandle && (
                 <li className="text-xs font-mono text-[#A8ADB3]">
-                  Telegram: <span className="text-white">{settings.telegramHandle}</span>
+                  {t.pages.telegramLabel}: <span className="text-white">{settings.telegramHandle}</span>
                 </li>
               )}
               {settings?.phone && (
-                <li className="text-xs font-mono tabular-nums text-[#A8ADB3]">
-                  {settings.phone}
+                <li className="text-xs font-mono tabular-nums text-[#B9BDC2]">
+                  <a
+                    href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
+                    className="transition-colors hover:text-white"
+                  >
+                    {settings.phone}
+                  </a>
                 </li>
               )}
               {workingHours && (
@@ -350,8 +378,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        <div className="border-t border-[#1D2025] py-5 text-xs text-[#A8ADB3]">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="border-t border-[#1D2025] py-5 text-xs text-[#B9BDC2]">
+          <div className="sword-site-container flex flex-wrap items-center justify-between gap-4">
             <span>
               © {new Date().getFullYear()} {brandName} · Uzbekistan · UZS
             </span>
@@ -363,3 +391,4 @@ export function Layout({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

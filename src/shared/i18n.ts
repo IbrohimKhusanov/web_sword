@@ -62,6 +62,11 @@ export interface UiDictionary {
     privacy: string;
     cart: string;
     admin: string;
+    primaryNavigation: string;
+    mobileNavigation: string;
+    language: string;
+    openMenu: string;
+    closeMenu: string;
   };
   common: {
     currency: string;
@@ -83,6 +88,7 @@ export interface UiDictionary {
     fallbackNotice: string;
     pageNotFound: string;
     backHome: string;
+    retryAction: string;
   };
   home: {
     eyebrow: string;
@@ -150,6 +156,8 @@ export interface UiDictionary {
     filtersTitle: string;
     applyFilters: string;
     resultsCount: string;
+    categoryGroupLabel: string;
+    closeFilters: string;
   };
   product: {
     sku: string;
@@ -161,9 +169,13 @@ export interface UiDictionary {
     warrantyTitle: string;
     deliveryTitle: string;
     notFound: string;
+    decreaseQuantity: string;
+    increaseQuantity: string;
+    imageLabel: string;
   };
   cart: {
     title: string;
+    close: string;
     empty: string;
     subtotal: string;
     checkoutCta: string;
@@ -192,6 +204,15 @@ export interface UiDictionary {
     nextSteps: string;
     telegramNoteSent: string;
     telegramNotePending: string;
+    validationError: string;
+    submitError: string;
+    networkError: string;
+    nameInvalid: string;
+    phoneInvalid: string;
+    regionRequired: string;
+    cityRequired: string;
+    addressRequired: string;
+    fieldInvalid: string;
   };
   services: {
     sharpeningTitle: string;
@@ -255,6 +276,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Конфиденциальность',
       cart: 'Корзина',
       admin: 'Админ',
+      primaryNavigation: 'Основная навигация',
+      mobileNavigation: 'Мобильная навигация',
+      language: 'Выбор языка',
+      openMenu: 'Открыть меню',
+      closeMenu: 'Закрыть меню',
     },
     common: {
       currency: 'UZS',
@@ -276,6 +302,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Перевод для выбранного языка пока не заполнен — показана доступная версия.',
       pageNotFound: 'Страница не найдена.',
       backHome: 'На главную',
+      retryAction: 'Повторить',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -351,6 +378,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Фильтры каталога',
       applyFilters: 'Показать',
       resultsCount: 'Позиций',
+      categoryGroupLabel: 'Категории каталога',
+      closeFilters: 'Закрыть фильтры',
     },
     product: {
       sku: 'Артикул',
@@ -362,9 +391,13 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Гарантия и оригинальность',
       deliveryTitle: 'Доставка и оплата',
       notFound: 'Товар не найден.',
+      decreaseQuantity: 'Уменьшить количество',
+      increaseQuantity: 'Увеличить количество',
+      imageLabel: 'Фото товара',
     },
     cart: {
       title: 'Корзина',
+      close: 'Закрыть корзину',
       empty: 'Корзина пуста. Добавьте инструменты из каталога.',
       subtotal: 'Сумма товаров',
       checkoutCta: 'Оформить заказ',
@@ -395,6 +428,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Уведомление передано менеджеру в Telegram.',
       telegramNotePending:
         'Заказ сохранён в системе магазина. Передача уведомления в Telegram ожидает настройки или повторной отправки администратором.',
+      validationError: 'Проверьте данные в форме.',
+      submitError: 'Не удалось оформить заказ. Попробуйте ещё раз.',
+      networkError: 'Не удалось связаться с сервером. Проверьте подключение и повторите попытку.',
+      nameInvalid: 'Введите имя длиной не менее двух символов.',
+      phoneInvalid: 'Введите телефон в допустимом формате.',
+      regionRequired: 'Укажите регион для доставки.',
+      cityRequired: 'Укажите город для доставки.',
+      addressRequired: 'Введите адрес доставки.',
+      fieldInvalid: 'Проверьте значение в этом поле.',
     },
     services: {
       sharpeningTitle: 'Заточка парикмахерских ножниц',
@@ -457,6 +499,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Maxfiylik',
       cart: 'Savat',
       admin: 'Admin',
+      primaryNavigation: 'Asosiy navigatsiya',
+      mobileNavigation: 'Mobil navigatsiya',
+      language: 'Tilni tanlash',
+      openMenu: 'Menyuni ochish',
+      closeMenu: 'Menyuni yopish',
     },
     common: {
       currency: 'UZS',
@@ -478,6 +525,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: "Tanlangan til uchun tarjima hali kiritilmagan — mavjud matn ko'rsatilmoqda.",
       pageNotFound: 'Sahifa topilmadi.',
       backHome: 'Bosh sahifaga',
+      retryAction: 'Qayta urinish',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -553,6 +601,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Katalog filtrlari',
       applyFilters: "Ko'rsatish",
       resultsCount: 'Pozitsiyalar',
+      categoryGroupLabel: 'Katalog toifalari',
+      closeFilters: 'Filtrlarni yopish',
     },
     product: {
       sku: 'Artikul',
@@ -564,9 +614,13 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Kafolat va originallik',
       deliveryTitle: "Yetkazib berish va to'lov",
       notFound: 'Mahsulot topilmadi.',
+      decreaseQuantity: 'Miqdorni kamaytirish',
+      increaseQuantity: 'Miqdorni oshirish',
+      imageLabel: 'Mahsulot rasmi',
     },
     cart: {
       title: 'Savat',
+      close: 'Savatni yopish',
       empty: "Savat bo'sh. Katalogdan asboblarni tanlang.",
       subtotal: 'Mahsulotlar summasi',
       checkoutCta: 'Buyurtmani rasmiylashtirish',
@@ -597,6 +651,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Xabarnoma Telegram orqali menejerga yuborildi.',
       telegramNotePending:
         "Buyurtma bazada saqlandi. Telegram xabarnomasi sozlanishini yoki administrator qayta yuborishini kutmoqda.",
+      validationError: "Shakldagi ma'lumotlarni tekshiring.",
+      submitError: "Buyurtmani rasmiylashtirib bo'lmadi. Qayta urinib ko'ring.",
+      networkError: "Server bilan bog'lanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+      nameInvalid: 'Kamida ikki belgidan iborat ism kiriting.',
+      phoneInvalid: 'Telefon raqamini toʻgʻri formatda kiriting.',
+      regionRequired: 'Yetkazib berish hududini kiriting.',
+      cityRequired: 'Yetkazib berish shahrini kiriting.',
+      addressRequired: 'Yetkazib berish manzilini kiriting.',
+      fieldInvalid: "Bu maydondagi qiymatni tekshiring.",
     },
     services: {
       sharpeningTitle: 'Sartaroshlik qaychilarini charxlash',
@@ -659,6 +722,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Privacy',
       cart: 'Cart',
       admin: 'Admin',
+      primaryNavigation: 'Primary navigation',
+      mobileNavigation: 'Mobile navigation',
+      language: 'Language selection',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
     },
     common: {
       currency: 'UZS',
@@ -680,6 +748,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       fallbackNotice: 'Translation for the selected language is not yet entered — showing available version.',
       pageNotFound: 'Page not found.',
       backHome: 'Back to Home',
+      retryAction: 'Try again',
     },
     home: {
       eyebrow: 'SWORD UZBEKISTAN / PROFESSIONAL TOOLS',
@@ -755,6 +824,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Catalog filters',
       applyFilters: 'Apply',
       resultsCount: 'Items',
+      categoryGroupLabel: 'Catalog categories',
+      closeFilters: 'Close filters',
     },
     product: {
       sku: 'SKU',
@@ -766,9 +837,13 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Warranty & Authenticity',
       deliveryTitle: 'Delivery & Payment',
       notFound: 'Product not found.',
+      decreaseQuantity: 'Decrease quantity',
+      increaseQuantity: 'Increase quantity',
+      imageLabel: 'Product image',
     },
     cart: {
       title: 'Shopping Cart',
+      close: 'Close cart',
       empty: 'Your cart is empty. Add instruments from the catalog.',
       subtotal: 'Subtotal',
       checkoutCta: 'Proceed to Checkout',
@@ -799,6 +874,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Order notification delivered to manager via Telegram.',
       telegramNotePending:
         'Order saved in the store database. Telegram delivery is awaiting configuration or admin retry.',
+      validationError: 'Check the information in the form.',
+      submitError: 'The order could not be submitted. Please try again.',
+      networkError: 'Could not reach the server. Check your connection and try again.',
+      nameInvalid: 'Enter a name with at least two characters.',
+      phoneInvalid: 'Enter a phone number in a valid format.',
+      regionRequired: 'Enter a delivery region.',
+      cityRequired: 'Enter a delivery city.',
+      addressRequired: 'Enter a delivery address.',
+      fieldInvalid: 'Check the value in this field.',
     },
     services: {
       sharpeningTitle: 'Professional Scissor Sharpening',
@@ -850,3 +934,4 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
     },
   },
 };
+
