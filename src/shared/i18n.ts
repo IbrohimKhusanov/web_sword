@@ -156,6 +156,8 @@ export interface UiDictionary {
     filtersTitle: string;
     applyFilters: string;
     resultsCount: string;
+    categoryGroupLabel: string;
+    closeFilters: string;
   };
   product: {
     sku: string;
@@ -167,6 +169,9 @@ export interface UiDictionary {
     warrantyTitle: string;
     deliveryTitle: string;
     notFound: string;
+    decreaseQuantity: string;
+    increaseQuantity: string;
+    imageLabel: string;
   };
   cart: {
     title: string;
@@ -363,6 +368,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Фильтры каталога',
       applyFilters: 'Показать',
       resultsCount: 'Позиций',
+      categoryGroupLabel: 'Категории каталога',
+      closeFilters: 'Закрыть фильтры',
     },
     product: {
       sku: 'Артикул',
@@ -374,6 +381,9 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Гарантия и оригинальность',
       deliveryTitle: 'Доставка и оплата',
       notFound: 'Товар не найден.',
+      decreaseQuantity: 'Уменьшить количество',
+      increaseQuantity: 'Увеличить количество',
+      imageLabel: 'Фото товара',
     },
     cart: {
       title: 'Корзина',
@@ -571,6 +581,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Katalog filtrlari',
       applyFilters: "Ko'rsatish",
       resultsCount: 'Pozitsiyalar',
+      categoryGroupLabel: 'Katalog toifalari',
+      closeFilters: 'Filtrlarni yopish',
     },
     product: {
       sku: 'Artikul',
@@ -582,6 +594,9 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Kafolat va originallik',
       deliveryTitle: "Yetkazib berish va to'lov",
       notFound: 'Mahsulot topilmadi.',
+      decreaseQuantity: 'Miqdorni kamaytirish',
+      increaseQuantity: 'Miqdorni oshirish',
+      imageLabel: 'Mahsulot rasmi',
     },
     cart: {
       title: 'Savat',
@@ -779,6 +794,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       filtersTitle: 'Catalog filters',
       applyFilters: 'Apply',
       resultsCount: 'Items',
+      categoryGroupLabel: 'Catalog categories',
+      closeFilters: 'Close filters',
     },
     product: {
       sku: 'SKU',
@@ -790,6 +807,9 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       warrantyTitle: 'Warranty & Authenticity',
       deliveryTitle: 'Delivery & Payment',
       notFound: 'Product not found.',
+      decreaseQuantity: 'Decrease quantity',
+      increaseQuantity: 'Increase quantity',
+      imageLabel: 'Product image',
     },
     cart: {
       title: 'Shopping Cart',

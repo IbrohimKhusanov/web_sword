@@ -149,6 +149,18 @@
   background: var(--sword-brass-light);
 }
 
+.sword-button-primary:disabled,
+.sword-header-action:disabled {
+  cursor: not-allowed;
+  background: #dfdbd2;
+  color: #6b6f76;
+}
+
+.sword-button-primary:disabled:hover,
+.sword-header-action:disabled:hover {
+  background: #dfdbd2;
+}
+
 .sword-button-secondary {
   border-color: #55585e;
   background: rgb(17 18 20 / 45%);
@@ -164,6 +176,30 @@
 .sword-button-primary:active,
 .sword-button-secondary:active {
   transform: translateY(1px);
+}
+
+.sword-field {
+  border: 1px solid var(--sword-border-light);
+  border-radius: var(--sword-radius-sm);
+  background: var(--sword-white);
+  color: var(--sword-ink-light);
+  transition:
+    border-color var(--sword-transition),
+    box-shadow var(--sword-transition);
+}
+
+.sword-field:hover {
+  border-color: #aaa59a;
+}
+
+.sword-field:focus-visible {
+  border-color: var(--sword-brass);
+  outline: 2px solid var(--sword-brass);
+  outline-offset: 2px;
+}
+
+.sword-search-field {
+  border-radius: 9999px;
 }
 
 @media (min-width: 640px) {

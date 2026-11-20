@@ -61,7 +61,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 text-sm text-[#52565D]">
+      <div className="mx-auto max-w-[1280px] px-4 py-16 text-sm text-[#52565D] sm:px-6">
         {t.common.loading}
       </div>
     );
@@ -69,12 +69,12 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
   if (error || !product) {
     return (
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 space-y-5">
+      <div className="mx-auto max-w-[1280px] space-y-5 px-4 py-16 sm:px-6">
         <p className="text-base text-[#111214]">{error || t.product.notFound}</p>
         <button
           type="button"
           onClick={() => navigate(localePath('/catalog'))}
-          className="px-6 py-3 text-xs font-semibold bg-[#111214] text-[#F3F1EC] rounded-[4px]"
+          className="sword-button-primary"
         >
           {t.common.backToCatalog}
         </button>
@@ -86,30 +86,30 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
   return (
     <div className="bg-[#F3F1EC] pb-20 lg:pb-14">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+      <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         <a
           href={localePath('/catalog')}
           onClick={(e) => {
             e.preventDefault();
             navigate(localePath('/catalog'));
           }}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#52565D] hover:text-[#111214] transition-colors"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DFDBD2] bg-white px-4 text-xs font-semibold text-[#52565D] transition-colors hover:border-[#B99A68] hover:text-[#111214]"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>{t.common.backToCatalog}</span>
         </a>
 
         {product.isFallback && (
-          <div className="p-3.5 bg-white border border-[#DCD8CF] rounded-[4px] text-xs text-[#52565D]">
+          <div className="rounded-xl border border-[#DCD8CF] bg-white p-4 text-xs text-[#52565D]" role="status">
             {t.common.fallbackNotice}
           </div>
         )}
 
         {/* Desktop 60% Gallery / 40% Info & Purchase Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-10">
           {/* Left ~60% (7 cols): Gallery */}
           <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-24">
-            <div className="aspect-[4/3] bg-[#EAE7DF] border border-[#DFDBD2] rounded-[6px] overflow-hidden">
+            <div className="aspect-[4/3] overflow-hidden rounded-[22px] border border-[#DFDBD2] bg-[#EAE7DF] shadow-[var(--sword-shadow-card)]">
               <MediaImage
                 src={activeImage?.url}
                 alt={activeImage?.alt || product.name}
@@ -120,17 +120,18 @@ export function ProductDetailPage({ slug }: { slug: string }) {
             </div>
 
             {product.images.length > 1 && (
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
                 {product.images.map((img, idx) => (
                   <button
                     key={`${img.url}-${idx}`}
                     type="button"
                     onClick={() => setSelectedImageIdx(idx)}
-                    aria-label={`Image ${idx + 1}`}
-                    className={`aspect-[4/3] bg-[#EAE7DF] border rounded-[4px] overflow-hidden transition-colors ${
+                    aria-label={`${t.product.imageLabel} ${idx + 1}`}
+                    aria-pressed={idx === selectedImageIdx}
+                    className={`aspect-[4/3] overflow-hidden rounded-xl border bg-[#EAE7DF] transition-colors ${
                       idx === selectedImageIdx
-                        ? 'border-[#111214] ring-1 ring-[#111214]'
-                        : 'border-[#DCD8CF] hover:border-[#52565D]'
+                        ? 'border-[#A98956] ring-1 ring-[#A98956]'
+                        : 'border-[#DCD8CF] hover:border-[#B99A68]'
                     }`}
                   >
                     <MediaImage
@@ -145,12 +146,12 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           </div>
 
           {/* Right ~40% (5 cols): Contiguous Purchase Module */}
-          <div className="lg:col-span-5 bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-6">
+          <div className="space-y-6 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8 lg:col-span-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-[#52565D] font-medium">
                 {product.isDemo && (
                   <>
-                    <span className="text-[#8E6F3E] font-semibold">{t.common.demoLabel}</span>
+                    <span className="font-semibold text-[#76572B]">{t.common.demoLabel}</span>
                     <span aria-hidden="true">·</span>
                   </>
                 )}
@@ -161,17 +162,19 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#111214] tracking-tight leading-tight">
+              <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight tracking-[-0.03em] text-[#111214]">
                 {product.name}
               </h1>
 
-              <div className="flex items-baseline justify-between gap-4 pt-3 border-t border-[#ECE9E1]">
-                <div className="font-mono tabular-nums text-2xl font-bold text-[#111214]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECE9E1] pt-4">
+                <div className="font-mono text-2xl font-bold tabular-nums text-[#111214]">
                   {formatUzs(product.priceUzs)}
                 </div>
                 <div
-                  className={`text-sm font-semibold ${
-                    product.inStock ? 'text-[#245C43]' : 'text-[#8F2428]'
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                    product.inStock
+                      ? 'bg-[#EAF2EC] text-[#245C43]'
+                      : 'bg-[#F8ECEC] text-[#8F2428]'
                   }`}
                 >
                   {product.inStock ? t.common.inStock : t.common.outOfStock}
@@ -184,15 +187,16 @@ export function ProductDetailPage({ slug }: { slug: string }) {
             )}
 
             {/* Quantity + Add to cart CTA */}
-            <div className="flex items-center gap-3 pt-1">
-              <div className="inline-flex items-center border border-[#D4CFC4] bg-[#F3F1EC] rounded-[4px]">
+            <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center">
+              <div className="inline-flex items-center rounded-full border border-[#D4CFC4] bg-[#F3F1EC] p-1">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="w-11 h-11 flex items-center justify-center text-[#111214] hover:bg-[#E5E1D7] transition-colors"
+                  disabled={quantity <= 1}
+                  aria-label={t.product.decreaseQuantity}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#111214] transition-colors hover:bg-[#E5E1D7] disabled:cursor-not-allowed disabled:text-[#A8ADB3]"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <span className="w-10 text-center font-mono tabular-nums text-sm font-semibold text-[#111214]">
                   {quantity}
@@ -200,10 +204,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(50, q + 1))}
-                  aria-label="Increase quantity"
-                  className="w-11 h-11 flex items-center justify-center text-[#111214] hover:bg-[#E5E1D7] transition-colors"
+                  disabled={quantity >= 50}
+                  aria-label={t.product.increaseQuantity}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#111214] transition-colors hover:bg-[#E5E1D7] disabled:cursor-not-allowed disabled:text-[#A8ADB3]"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -211,7 +216,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 type="button"
                 disabled={!product.inStock}
                 onClick={() => addToCart(product, quantity)}
-                className="flex-1 h-11 px-6 text-sm font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] disabled:bg-[#DFDBD2] disabled:text-[#6B6F76] disabled:cursor-not-allowed rounded-[4px] transition-colors"
+                className="sword-button-primary w-full sm:flex-1"
               >
                 {product.inStock ? t.common.addToCart : t.common.outOfStock}
               </button>
@@ -268,7 +273,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
         {/* Lower Detailed Description & Additional Photos */}
         {(product.description || product.images.length > 1) && (
-          <div className="bg-white border border-[#DFDBD2] rounded-[6px] p-6 sm:p-8 space-y-6">
+          <div className="space-y-6 rounded-[22px] border border-[#DFDBD2] bg-white p-6 shadow-[var(--sword-shadow-card)] sm:p-8">
             {product.description && (
               <div className="max-w-3xl space-y-3">
                 <h2 className="text-lg font-bold text-[#111214]">{t.product.descriptionTitle}</h2>
@@ -283,7 +288,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 {product.images.slice(1).map((img, idx) => (
                   <div
                     key={`${img.url}-extra-${idx}`}
-                    className="aspect-[4/3] bg-[#EAE7DF] border border-[#DFDBD2] rounded-[6px] overflow-hidden"
+                    className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#EAE7DF]"
                   >
                     <MediaImage
                       src={img.url}
@@ -299,7 +304,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
       </div>
 
       {/* Compact Mobile Sticky CTA Bar (< lg, total sticky height < 15% of mobile viewport) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111214] text-[#F3F1EC] border-t border-[#25282E] px-4 py-2.5 flex items-center justify-between gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-[#34373E] bg-[#111214] px-4 py-2.5 text-[#F3F1EC] shadow-[0_-12px_36px_rgb(0_0_0_/_18%)] lg:hidden">
         <div className="min-w-0">
           <div className="text-xs text-[#A8ADB3] truncate">{product.name}</div>
           <div className="font-mono tabular-nums text-sm font-bold text-white">
@@ -310,7 +315,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           type="button"
           disabled={!product.inStock}
           onClick={() => addToCart(product, quantity)}
-          className="h-10 px-5 text-xs font-semibold bg-[#F3F1EC] text-[#111214] hover:bg-white disabled:bg-[#343840] disabled:text-[#A8ADB3] rounded-[4px] whitespace-nowrap shrink-0"
+          className="sword-button-primary min-h-11 shrink-0 px-4 text-xs"
         >
           {product.inStock ? t.common.addToCart : t.common.outOfStock}
         </button>
@@ -318,3 +323,4 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     </div>
   );
 }
+
