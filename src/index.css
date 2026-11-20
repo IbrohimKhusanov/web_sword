@@ -198,6 +198,15 @@
   outline-offset: 2px;
 }
 
+.sword-field[aria-invalid="true"] {
+  border-color: #8f2428;
+}
+
+.sword-field[aria-invalid="true"]:focus-visible {
+  border-color: #8f2428;
+  outline-color: #8f2428;
+}
+
 .sword-search-field {
   border-radius: 9999px;
 }

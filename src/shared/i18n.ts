@@ -175,6 +175,7 @@ export interface UiDictionary {
   };
   cart: {
     title: string;
+    close: string;
     empty: string;
     subtotal: string;
     checkoutCta: string;
@@ -203,6 +204,15 @@ export interface UiDictionary {
     nextSteps: string;
     telegramNoteSent: string;
     telegramNotePending: string;
+    validationError: string;
+    submitError: string;
+    networkError: string;
+    nameInvalid: string;
+    phoneInvalid: string;
+    regionRequired: string;
+    cityRequired: string;
+    addressRequired: string;
+    fieldInvalid: string;
   };
   services: {
     sharpeningTitle: string;
@@ -387,6 +397,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
     },
     cart: {
       title: 'Корзина',
+      close: 'Закрыть корзину',
       empty: 'Корзина пуста. Добавьте инструменты из каталога.',
       subtotal: 'Сумма товаров',
       checkoutCta: 'Оформить заказ',
@@ -417,6 +428,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Уведомление передано менеджеру в Telegram.',
       telegramNotePending:
         'Заказ сохранён в системе магазина. Передача уведомления в Telegram ожидает настройки или повторной отправки администратором.',
+      validationError: 'Проверьте данные в форме.',
+      submitError: 'Не удалось оформить заказ. Попробуйте ещё раз.',
+      networkError: 'Не удалось связаться с сервером. Проверьте подключение и повторите попытку.',
+      nameInvalid: 'Введите имя длиной не менее двух символов.',
+      phoneInvalid: 'Введите телефон в допустимом формате.',
+      regionRequired: 'Укажите регион для доставки.',
+      cityRequired: 'Укажите город для доставки.',
+      addressRequired: 'Введите адрес доставки.',
+      fieldInvalid: 'Проверьте значение в этом поле.',
     },
     services: {
       sharpeningTitle: 'Заточка парикмахерских ножниц',
@@ -600,6 +620,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
     },
     cart: {
       title: 'Savat',
+      close: 'Savatni yopish',
       empty: "Savat bo'sh. Katalogdan asboblarni tanlang.",
       subtotal: 'Mahsulotlar summasi',
       checkoutCta: 'Buyurtmani rasmiylashtirish',
@@ -630,6 +651,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Xabarnoma Telegram orqali menejerga yuborildi.',
       telegramNotePending:
         "Buyurtma bazada saqlandi. Telegram xabarnomasi sozlanishini yoki administrator qayta yuborishini kutmoqda.",
+      validationError: "Shakldagi ma'lumotlarni tekshiring.",
+      submitError: "Buyurtmani rasmiylashtirib bo'lmadi. Qayta urinib ko'ring.",
+      networkError: "Server bilan bog'lanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+      nameInvalid: 'Kamida ikki belgidan iborat ism kiriting.',
+      phoneInvalid: 'Telefon raqamini toʻgʻri formatda kiriting.',
+      regionRequired: 'Yetkazib berish hududini kiriting.',
+      cityRequired: 'Yetkazib berish shahrini kiriting.',
+      addressRequired: 'Yetkazib berish manzilini kiriting.',
+      fieldInvalid: "Bu maydondagi qiymatni tekshiring.",
     },
     services: {
       sharpeningTitle: 'Sartaroshlik qaychilarini charxlash',
@@ -813,6 +843,7 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
     },
     cart: {
       title: 'Shopping Cart',
+      close: 'Close cart',
       empty: 'Your cart is empty. Add instruments from the catalog.',
       subtotal: 'Subtotal',
       checkoutCta: 'Proceed to Checkout',
@@ -843,6 +874,15 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       telegramNoteSent: 'Order notification delivered to manager via Telegram.',
       telegramNotePending:
         'Order saved in the store database. Telegram delivery is awaiting configuration or admin retry.',
+      validationError: 'Check the information in the form.',
+      submitError: 'The order could not be submitted. Please try again.',
+      networkError: 'Could not reach the server. Check your connection and try again.',
+      nameInvalid: 'Enter a name with at least two characters.',
+      phoneInvalid: 'Enter a phone number in a valid format.',
+      regionRequired: 'Enter a delivery region.',
+      cityRequired: 'Enter a delivery city.',
+      addressRequired: 'Enter a delivery address.',
+      fieldInvalid: 'Check the value in this field.',
     },
     services: {
       sharpeningTitle: 'Professional Scissor Sharpening',
