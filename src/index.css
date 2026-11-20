@@ -10,6 +10,7 @@
   --color-steel: #a8adb3;
   --color-ivory: #f3f1ec;
   --color-brass: #a98956;
+  --color-brass-light: #c3a674;
 }
 
 :root {
@@ -27,8 +28,12 @@
   --sword-ink-dark: #f3f1ec;
   --sword-ink-muted-dark: #a8adb3;
 
-  --sword-radius-sm: 4px;
-  --sword-radius-md: 6px;
+  --sword-radius-sm: 8px;
+  --sword-radius-md: 14px;
+  --sword-radius-lg: 22px;
+  --sword-container: 1280px;
+  --sword-shadow-card: 0 16px 40px rgb(17 18 20 / 8%);
+  --sword-shadow-header: 0 12px 36px rgb(0 0 0 / 24%);
   --sword-transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -42,6 +47,7 @@
 
   body {
     overflow-x: clip;
+    min-width: 320px;
   }
 
   h1, h2, h3, h4 {
@@ -51,7 +57,12 @@
 
   :focus-visible {
     outline: 2px solid var(--sword-brass);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -75,6 +86,46 @@
   text-transform: uppercase;
 }
 
+.sword-site-container {
+  width: min(100% - 2rem, var(--sword-container));
+  margin-inline: auto;
+}
+
+.sword-header-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--sword-brass);
+  color: var(--sword-black);
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color var(--sword-transition),
+    border-color var(--sword-transition),
+    color var(--sword-transition),
+    transform var(--sword-transition);
+}
+
+.sword-header-action:hover {
+  background: var(--sword-brass-light);
+}
+
+.sword-header-action:active {
+  transform: translateY(1px);
+}
+
+@media (min-width: 640px) {
+  .sword-site-container {
+    width: min(100% - 3rem, var(--sword-container));
+  }
+}
+
 @keyframes swordFadeRise {
   from {
     opacity: 0;
@@ -89,3 +140,4 @@
 .sword-enter {
   animation: swordFadeRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+

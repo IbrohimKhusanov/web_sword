@@ -62,6 +62,11 @@ export interface UiDictionary {
     privacy: string;
     cart: string;
     admin: string;
+    primaryNavigation: string;
+    mobileNavigation: string;
+    language: string;
+    openMenu: string;
+    closeMenu: string;
   };
   common: {
     currency: string;
@@ -255,6 +260,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Конфиденциальность',
       cart: 'Корзина',
       admin: 'Админ',
+      primaryNavigation: 'Основная навигация',
+      mobileNavigation: 'Мобильная навигация',
+      language: 'Выбор языка',
+      openMenu: 'Открыть меню',
+      closeMenu: 'Закрыть меню',
     },
     common: {
       currency: 'UZS',
@@ -457,6 +467,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Maxfiylik',
       cart: 'Savat',
       admin: 'Admin',
+      primaryNavigation: 'Asosiy navigatsiya',
+      mobileNavigation: 'Mobil navigatsiya',
+      language: 'Tilni tanlash',
+      openMenu: 'Menyuni ochish',
+      closeMenu: 'Menyuni yopish',
     },
     common: {
       currency: 'UZS',
@@ -659,6 +674,11 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       privacy: 'Privacy',
       cart: 'Cart',
       admin: 'Admin',
+      primaryNavigation: 'Primary navigation',
+      mobileNavigation: 'Mobile navigation',
+      language: 'Language selection',
+      openMenu: 'Open menu',
+      closeMenu: 'Close menu',
     },
     common: {
       currency: 'UZS',
@@ -850,3 +870,4 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
     },
   },
 };
+
