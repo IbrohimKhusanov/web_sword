@@ -1041,7 +1041,11 @@ export function createApiRouter(): Router {
       return;
     }
     try {
-      await db.delete(products).where(eq(products.id, id));
+      const deleted = await db.delete(products).where(eq(products.id, id)).returning({ id: products.id });
+      if (deleted.length === 0) {
+        res.status(404).json({ error: 'Product not found.' });
+        return;
+      }
       res.json({ ok: true });
     } catch (error) {
       console.error('Delete product error:', error);
