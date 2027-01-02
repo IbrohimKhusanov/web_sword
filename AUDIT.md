@@ -16,7 +16,7 @@
 
 | ID | Severity | Location | Reproduction / actual behavior | Expected behavior, impact and proposed fix |
 |---|---|---|---|---|
-| K1 | Critical (availability/data durability) | `src/server/upload.ts:7-9,38-45` | Vercel uploads are written under `/tmp/sword-uploads`. This filesystem is ephemeral and instance-local. Source inspection only; no deployed upload was attempted. | Persist uploaded product media in an object store and keep a local development adapter. Configure and document credentials; existing files need a separate migration plan. |
+| K1 | Critical (availability/data durability) — **implemented; Preview runtime verification pending** | `src/server/upload.ts` | Vercel uploads are written under `/tmp/sword-uploads`. This filesystem is ephemeral and instance-local. Source inspection only; no deployed upload was attempted. | Persist uploaded product media in an object store and keep a local development adapter. Configure and document credentials; existing files need a separate migration plan. |
 | K2 | Critical (input correctness) — **fixed in this branch** | `src/shared/validation.ts` | Zod accepts impossible calendar dates such as `2028-02-31`; it only checks the string shape. The direct parse test above reproduced this. | Validate the actual calendar date, including leap years, before slot lookup/create/update. |
 | Y1 | High (booking integrity) | `src/server/routes.ts:1358-1488` | Admin booking PATCH accepts date/time strings and writes the rescheduled booking without checking the date format, past time, work schedule, breaks, exceptions or other availability. Source inspection; DB race behavior not exercised. | Apply shared schedule validation and transaction/slot-lock checks while excluding the booking’s own current reservation. |
 | Y2 | High (abuse resistance) | `src/server/rateLimit.ts:7-15`; `src/server/app.ts:12` | Rate limiting is a process-local Map, and the helper reads `X-Forwarded-For` directly. Limits can reset across serverless instances and a client-supplied header can affect identity. | Use framework-derived client identity under a documented proxy configuration and a shared store (Postgres/Redis) with expiry. Verify against the deployment topology. |
@@ -59,8 +59,14 @@ No production credentials or real Telegram notifications were used. No database 
 
 ## Fixes completed on `fix/audit-findings`
 
+- **K1:** Vercel uploads now use a connected public Blob store; local development remains on disk. Missing Blob configuration fails closed. Regression test passed after demonstrating the previous `/tmp` fallback. Live upload/readback on Preview still needs a deployment.
 - **K2:** shared real-calendar-date validation now applies to booking and schedule exception input. Regression test passed after demonstrating the failure first.
 - **O8:** login errors expose only a generic temporary-unavailability message; safe configuration diagnostics remain in server logs.
 - **O11:** product image upload now uses a functional React state update and merges with the latest form state.
 
-Local TypeScript, the date regression test, all 12 existing rules tests, and the production build pass after these fixes. The build still shows the non-blocking Vite `__dirname` warning noted above.
+Local TypeScript, the upload and date regression tests, all 12 existing rules tests, and the production build pass after these fixes. The build still shows the non-blocking Vite `__dirname` warning noted above.
+
+
+## Storage provisioned
+
+The Vercel Blob store `web-sword-product-media` is connected to project `web-sword` in `dxb1`. Vercel reports `BLOB_READ_WRITE_TOKEN` configured for Production, Preview and Development. No secret value is recorded in this report. Live upload/readback on a Preview deployment remains unverified.
