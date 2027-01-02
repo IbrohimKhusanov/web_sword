@@ -57,7 +57,7 @@ function ShearFinder() {
         <div className="space-y-4">
           <div className="inline-flex items-center gap-2 text-[#2B5C8A]">
             <Scissors className="h-4 w-4" aria-hidden="true" />
-            <span className="sword-kicker">SWORD / FIT GUIDE</span>
+            <span className="sword-kicker">{t.home.categoriesKicker}</span>
           </div>
           <h2 id="shear-finder-title" className="text-2xl font-bold tracking-tight text-[#10151C] sm:text-3xl">
             {t.home.finderTitle}
@@ -118,6 +118,38 @@ function ShearFinder() {
             )}
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+function ShearSizeGuide() {
+  const { t, navigate, localePath } = useStore();
+  const sizes = ['5.0', '5.5', '6.0', '6.5', '7.0'];
+  return (
+    <section className="mx-auto max-w-[1280px] px-4 pb-14 sm:px-6 sm:pb-18" aria-labelledby="shear-size-guide-title">
+      <div className="border border-[#D7DCE2] bg-white p-5 sm:p-8">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="sword-kicker text-[#2B5C8A]">{t.product.bladeSize}</div>
+            <h2 id="shear-size-guide-title" className="mt-1 text-xl font-bold text-[#10151C] sm:text-2xl">{t.home.sizeGuideTitle}</h2>
+          </div>
+          <p className="max-w-xl text-sm leading-relaxed text-[#4A5663]">{t.home.sizeGuideBody}</p>
+        </div>
+        <div className="relative mt-6 grid grid-cols-5 gap-2 border-t-2 border-[#A9B4C0] pt-3 sm:gap-4">
+          {sizes.map((size) => (
+            <button
+              key={size}
+              type="button"
+              onClick={() => navigate(`${localePath('/catalog')}?purpose=cutting&size=${size}`)}
+              className="group flex min-h-12 flex-col items-center justify-start gap-1 text-xs font-mono tabular-nums text-[#10151C] hover:text-[#2B5C8A] focus-visible:rounded-sm"
+              aria-label={`${t.product.bladeSize} ${size} inches`}
+            >
+              <span aria-hidden="true" className="-mt-3 h-3 w-px bg-[#2B5C8A] transition-transform group-hover:scale-y-125" />
+              <span>{size}&quot;</span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -392,6 +424,7 @@ export function HomePage() {
       )}
 
       <ShearFinder />
+      <ShearSizeGuide />
 
       {/* 4. Bestsellers Grid (real products from DB) */}
       <section className="mx-auto max-w-[1280px] space-y-8 px-4 pb-16 sm:px-6 sm:pb-20">
@@ -426,25 +459,24 @@ export function HomePage() {
         )}
       </section>
 
-      {/* 5. Brand Story (Wide Monochrome Dark Steel Block) */}
-      <section className="relative overflow-hidden border-y border-[#303238] bg-[#08090A] text-[#F3F1EC]">
+      <section className="relative overflow-hidden border-y border-[#D7DCE2] bg-[#E9EDF1] text-[#10151C]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] overflow-hidden rounded-[22px] border border-[#373A40] bg-[#111214]">
+            <div className="sword-cut-edge aspect-[4/3] overflow-hidden border border-[#D7DCE2] bg-white">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-56-27_d742b919.jpg"
                 alt={t.home.storyTitle}
-                className="w-full h-full object-cover grayscale contrast-125"
+                className="w-full h-full object-cover"
               />
             </div>
           </div>
 
           <div className="lg:col-span-6 space-y-6 lg:pl-4">
-            <div className="sword-kicker text-[#A98956]">{t.home.storyKicker}</div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-[1.15] max-w-lg">
+            <div className="sword-kicker text-[#2B5C8A]">{t.home.storyKicker}</div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#10151C] leading-[1.15] max-w-lg">
               {t.home.storyTitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#A8ADB3] leading-relaxed max-w-lg whitespace-pre-line">
+            <p className="text-sm sm:text-base text-[#4A5663] leading-relaxed max-w-lg whitespace-pre-line">
               {aboutBrand || t.home.storyBody}
             </p>
             <div className="pt-2">
@@ -475,8 +507,8 @@ export function HomePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Sharpening Visual Block */}
-          <div className="flex flex-col overflow-hidden rounded-[22px] border border-[#34373E] bg-[#111214] text-[#F3F1EC] shadow-[var(--sword-shadow-card)]">
-            <div className="aspect-[16/10] bg-[#181A1E] overflow-hidden">
+          <div className="flex flex-col overflow-hidden border border-[#D7DCE2] bg-white text-[#10151C] shadow-[var(--sword-shadow-card)]">
+            <div className="aspect-[16/10] bg-[#E9EDF1] overflow-hidden">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-55-37_0fbeed46.jpg"
                 alt={t.home.sharpeningCardTitle}
@@ -486,15 +518,15 @@ export function HomePage() {
             <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between gap-6">
               <div className="space-y-3">
                 {sharpeningService && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#C1C4C9]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#4A5663]">
                     <span>{`${sharpeningService.durationMinutes} ${t.common.minutesShort}`}</span>
-                    <span className="text-[#C3A674]">{formatServicePrice(sharpeningService)}</span>
+                    <span className="text-[#9A3F0B]">{formatServicePrice(sharpeningService)}</span>
                   </div>
                 )}
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#10151C]">
                   {sharpeningService?.name || t.home.sharpeningCardTitle}
                 </h3>
-                <p className="text-sm text-[#A8ADB3] leading-relaxed">
+                <p className="text-sm text-[#4A5663] leading-relaxed">
                   {sharpeningService?.shortDescription || t.home.sharpeningCardBody}
                 </p>
               </div>
@@ -520,7 +552,7 @@ export function HomePage() {
                     e.preventDefault();
                     navigate(localePath('/services/sharpening'));
                   }}
-                  className="text-xs font-semibold text-[#A8ADB3] hover:text-white underline underline-offset-4 whitespace-nowrap"
+                  className="text-xs font-semibold text-[#2B5C8A] hover:text-[#10151C] underline underline-offset-4 whitespace-nowrap"
                 >
                   {t.common.viewDetails}
                 </a>
@@ -529,8 +561,8 @@ export function HomePage() {
           </div>
 
           {/* Repair Visual Block */}
-          <div className="flex flex-col overflow-hidden rounded-[22px] border border-[#34373E] bg-[#111214] text-[#F3F1EC] shadow-[var(--sword-shadow-card)]">
-            <div className="aspect-[16/10] bg-[#181A1E] overflow-hidden">
+          <div className="flex flex-col overflow-hidden border border-[#D7DCE2] bg-white text-[#10151C] shadow-[var(--sword-shadow-card)]">
+            <div className="aspect-[16/10] bg-[#E9EDF1] overflow-hidden">
               <MediaImage
                 src="/assets/aistudio/photo_2026-04-19_10-56-06_0f105e18.jpg"
                 alt={t.home.repairCardTitle}
@@ -540,15 +572,15 @@ export function HomePage() {
             <div className="p-6 sm:p-8 flex flex-col flex-1 justify-between gap-6">
               <div className="space-y-3">
                 {repairService && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#C1C4C9]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tabular-nums text-[#4A5663]">
                     <span>{`${repairService.durationMinutes} ${t.common.minutesShort}`}</span>
-                    <span className="text-[#C3A674]">{formatServicePrice(repairService)}</span>
+                    <span className="text-[#9A3F0B]">{formatServicePrice(repairService)}</span>
                   </div>
                 )}
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#10151C]">
                   {repairService?.name || t.home.repairCardTitle}
                 </h3>
-                <p className="text-sm text-[#A8ADB3] leading-relaxed">
+                <p className="text-sm text-[#4A5663] leading-relaxed">
                   {repairService?.shortDescription || t.home.repairCardBody}
                 </p>
               </div>
@@ -574,7 +606,7 @@ export function HomePage() {
                     e.preventDefault();
                     navigate(localePath('/services/repair'));
                   }}
-                  className="text-xs font-semibold text-[#A8ADB3] hover:text-white underline underline-offset-4 whitespace-nowrap"
+                  className="text-xs font-semibold text-[#2B5C8A] hover:text-[#10151C] underline underline-offset-4 whitespace-nowrap"
                 >
                   {t.common.viewDetails}
                 </a>
