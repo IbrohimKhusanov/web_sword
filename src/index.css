@@ -256,3 +256,14 @@
   animation: swordFadeRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.sword-success-spark {
+  transform-origin: center;
+  animation: swordSpark 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes swordSpark {
+  0% { opacity: 0.4; transform: scale(0.72); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
