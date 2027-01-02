@@ -32,16 +32,29 @@ export const apiErrorHandler: ErrorRequestHandler = (error, _req, res, next) => 
   res.status(500).json({ error: 'Internal server error.' });
 };
 
+export function createSecurityHeadersMiddleware(isProduction: boolean) {
+  return (req: Request, res: Response, next: () => void): void => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    );
+    if (isProduction && req.secure) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  };
+}
+
 export function createApp(): Express {
   const app = express();
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
 
   // Security headers
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    next();
-  });
+  app.use(createSecurityHeadersMiddleware(process.env.NODE_ENV === 'production'));
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -140,3 +153,4 @@ export function createApp(): Express {
 
   return app;
 }
+
