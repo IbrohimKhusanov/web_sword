@@ -1,11 +1,36 @@
 import express from 'express';
-import type { Express, Request, Response } from 'express';
+import type { ErrorRequestHandler, Express, Request, Response } from 'express';
+import multer from 'multer';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.ts';
 import { products } from '../db/schema.ts';
 import { createApiRouter } from './routes.ts';
 import { ensureSeeded } from './seed.ts';
 import { UPLOADS_DIR } from './upload.ts';
+
+export const apiErrorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error instanceof SyntaxError && 'status' in error && error.status === 400) {
+    res.status(400).json({ error: 'Malformed JSON request.' });
+    return;
+  }
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({ error: 'Uploaded file is too large.' });
+      return;
+    }
+    res.status(400).json({ error: 'Invalid file upload.' });
+    return;
+  }
+
+  console.error('[api] Unhandled request error:', error);
+  res.status(500).json({ error: 'Internal server error.' });
+};
 
 export function createApp(): Express {
   const app = express();
@@ -111,6 +136,7 @@ export function createApp(): Express {
 
   // Mount API routes (ends with JSON 404 handler)
   app.use('/api', createApiRouter());
+  app.use(apiErrorHandler);
 
   return app;
 }
