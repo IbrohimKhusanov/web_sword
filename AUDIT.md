@@ -1,14 +1,14 @@
 # SWORD — security, correctness and UX audit
 
-**Scope:** source snapshot used for the local checks, compared with GitHub `main` at merge commit `c8ef8613de9f1607d28e9ce4542e1ba2517018b9`. No production database, Telegram bot or deployment settings were accessed. Findings below are source-level observations; database-dependent effects are labeled as unverified.
+**Scope:** source snapshot on `fix/audit-findings`, compared with GitHub `main` at merge commit `c8ef8613de9f1607d28e9ce4542e1ba2517018b9`. Vercel project/deployment metadata and Neon project/branch metadata were inspected. No production SQL, Telegram messages, secret values, or production writes were performed. Database-dependent effects are labeled as unverified.
 
 ## Verification performed
 
-- `npm install --ignore-scripts --package-lock=false --offline`: passed; audited 243 packages, 0 reported vulnerabilities. No npm lockfile was generated.
+- `npm test`: passed, all 9 Node test files.
 - `npm run lint` (TypeScript): passed.
-- `node --import tsx src/shared/rules.test.ts`: passed, 12/12.
-- `npm run build`: passed; Vite reports a non-blocking `__dirname` warning at `vite.config.ts:22`.
-- `npm audit --json`: not run successfully; npm exits with ENOLOCK because this project has `bun.lock`, not `package-lock.json`. The offline install result is not a substitute for a network-backed vulnerability scan.
+- `npm run build`: passed without Vite warnings.
+- `npm_config_registry=https://registry.npmjs.org npm exec --yes --package=bun -- bun audit`: passed; no vulnerabilities found in 293 locked packages.
+- Vercel Preview deployment for the latest audit branch commit reached READY. Browser-level shop/admin flows and live upload readback were not exercised.
 - PostgreSQL integration/API tests could not run: no local PostgreSQL client/server, Docker or Podman is available. The existing rules tests do not require a database.
 - A direct Zod check confirmed that booking input accepts `2028-02-31`, `2027-13-01`, and a distant future date `2099-01-01`. A new regression test initially failed on impossible dates; after the fix it passes for booking and schedule exceptions, leap years and invalid months.
 
@@ -18,19 +18,19 @@
 |---|---|---|---|---|
 | K1 | Critical (availability/data durability) — **implemented; Preview runtime verification pending** | `src/server/upload.ts` | Vercel uploads are written under `/tmp/sword-uploads`. This filesystem is ephemeral and instance-local. Source inspection only; no deployed upload was attempted. | Persist uploaded product media in an object store and keep a local development adapter. Configure and document credentials; existing files need a separate migration plan. |
 | K2 | Critical (input correctness) — **fixed in this branch** | `src/shared/validation.ts` | Zod accepts impossible calendar dates such as `2028-02-31`; it only checks the string shape. The direct parse test above reproduced this. | Validate the actual calendar date, including leap years, before slot lookup/create/update. |
-| Y1 | High (booking integrity) | `src/server/routes.ts:1358-1488` | Admin booking PATCH accepts date/time strings and writes the rescheduled booking without checking the date format, past time, work schedule, breaks, exceptions or other availability. Source inspection; DB race behavior not exercised. | Apply shared schedule validation and transaction/slot-lock checks while excluding the booking’s own current reservation. |
-| Y2 | High (abuse resistance) | `src/server/rateLimit.ts:7-15`; `src/server/app.ts:12` | Rate limiting is a process-local Map, and the helper reads `X-Forwarded-For` directly. Limits can reset across serverless instances and a client-supplied header can affect identity. | Use framework-derived client identity under a documented proxy configuration and a shared store (Postgres/Redis) with expiry. Verify against the deployment topology. |
+| Y1 | High (booking integrity) — **fixed in this branch; live DB integration pending** | `src/server/routes.ts` | Admin rescheduling now validates payload/date, schedule hours, breaks, exceptions, and slot availability inside a transaction while excluding the booking’s current slot. DB race behavior was not exercised. | Maintain the transaction and verify concurrent requests against an isolated PostgreSQL branch. |
+| Y2 | High (abuse resistance) — **partially fixed** | `src/middleware/rateLimit.ts`; `src/server/app.ts` | Client IP now comes from Express `req.ip` under the existing one-proxy trust setting; a test verifies the helper does not take the leftmost raw forwarded header. The limiter remains process-local, so limits can reset across serverless instances. | Move counters to a shared store with expiry and verify against Vercel’s deployment topology. This requires choosing/provisioning a shared store and integration testing. |
 | Y3 | High (booking policy) | `src/server/routes.ts` slot and booking endpoints; `src/shared/validation.ts:59` | Booking date schema has no maximum horizon; far-future dates pass schema validation. Slot results still depend on schedule data. | Add a configurable booking horizon and enforce it in slot listing and booking creation, with a documented admin control. |
 | Y4 | High (duplicate writes) | `src/server/routes.ts:413-645` | Orders and bookings have no request idempotency key. Booking slot uniqueness helps prevent conflicting reservations, but it does not make a retried request return the original result; order retries can create multiple orders. | Accept/validate an idempotency key and persist it with a unique DB constraint; define replay behavior. Requires a Drizzle migration and DB integration tests. |
 | Y5 | High (money bounds) | `src/db/schema.ts` order/product money columns; `src/server/routes.ts:413-508` | Order totals are calculated server-side, which is good, but bounded integer/range validation for aggregate totals was not found. Exact DB overflow behavior was not tested. | Define safe business limits and reject totals before insert; use a consistent integer/bigint range end to end. Confirm against actual PostgreSQL schema before migration. |
 | Y6 | High (admin destructive actions) | `src/server/routes.ts:1040-1052`; `src/components/admin/CatalogTab.tsx:179-225` | Product deletion is hard delete; UI invokes delete without a confirmation step. | Add an explicit confirmation and a data-preserving soft-delete/restore path. This changes DB behavior and needs a Drizzle migration plus review of existing foreign keys. |
 | Y7 | High (session revocation) | `src/server/routes.ts:741-749`; auth middleware | Logout clears the browser cookie but does not revoke a copied signed token. A user session version is checked, but it is not incremented on logout/password change in the inspected flow. | Increment a persisted per-user session version on security events and validate it in the request path. Schema and DB changes require integration tests. |
 | Y8 | High (performance, unverified budget) | product media/render paths | No files over 1 MiB were present under `public` or `src` in the inspected snapshot. No image derivative/srcset pipeline was found in the inspected product-media UI. The homepage <1.5 MB and LCP <2.5s targets cannot be confirmed without deployed performance measurements. | Produce responsive modern-format variants with dimensions/lazy loading and verify Core Web Vitals against a deployed build. |
-| Y9 | High (operator privacy) | `scripts/set-admin-password.mjs:5` | Admin email is hard-coded in the password utility. Password input itself is hidden. | Require email as an argument and keep password input hidden; avoid a personal address in source. |
-| O1 | Medium (input consistency) | `src/shared/validation.ts` customer schemas | Phone handling does not consistently normalize country code and enforce a canonical 9–15 digit representation. | Normalize accepted local/international phone formats once and validate consistently on all order/booking paths. |
+| Y9 | High (operator privacy) — **fixed in this branch** | `scripts/set-admin-password.mjs` | Admin email is now required as an argument; password input remains hidden. | Keep credentials out of source. |
+| O1 | Medium (input consistency) — **fixed in this branch** | `src/shared/validation.ts` customer schemas | Both order and booking inputs normalize local Uzbek and international numbers to E.164 and reject invalid lengths/characters. Regression test passed. | Keep both flows on the shared phone schema. |
 | O2 | Medium (API error shape) | `src/server/app.ts` middleware setup | No app-wide JSON error handler was found for malformed JSON or multipart upload errors. Express defaults can return HTML and incorrect status for API clients. | Map malformed JSON to 400 and payload/file size errors to 413 in a consistent JSON envelope; keep internal details out of responses. |
 | O3 | Medium (API semantics) | `src/server/routes.ts` admin PUT/DELETE handlers | At least product DELETE returns success even when no matching row was deleted (around line 1040). | Check affected-row count and return 404 consistently for missing resources. |
-| O4 | Medium (schedule integrity) | `src/shared/validation.ts:180+`; schedule routes | Schedule/exception validation does not fully enforce start/end ordering, break bounds, or exception date validity. DB/API behavior was not exercised. | Validate temporal ordering, break containment, calendar dates and exception combinations before writes. |
+| O4 | Medium (schedule integrity) — **fixed in this branch** | `src/shared/validation.ts` | Shared schemas validate calendar dates, start/end ordering, break containment, and closed/open exception combinations. Regression tests pass. | Retain shared validation on schedule writes. |
 | O5 | Medium (state integrity) | `src/server/routes.ts:1082-1105,1390-1488` | Order/booking status is checked against the set of known values but not against allowed prior-to-next transitions. | Define and test explicit state transitions; return 409 for invalid transitions. Preserve existing business flow after documenting its valid transitions. |
 | O6 | Medium (browser hardening) | `src/server/app.ts` | Only a small set of headers is configured; CSP, frame protection and HSTS are absent, and Express `X-Powered-By` is not disabled in the inspected setup. | Set appropriate production headers and a CSP compatible with current assets/inline behavior; test before enforcing restrictive policies. |
 | O7 | Medium (transport security) | `src/db/index.ts` | TLS mode sets `rejectUnauthorized: false`, disabling certificate verification. No live DB connection was made. | Verify the Neon CA/TLS behavior and enable certificate validation with supported provider configuration. |
@@ -42,8 +42,8 @@
 | O13 | Medium (accessibility) | `src/components/CartDrawer.tsx`; `src/components/Layout.tsx` | Cart has dialog semantics and close button, but no Escape-to-close or focus trap/restoration. Navigation click handler always prevents default, including modifier-click. | Add keyboard dialog behavior and preserve native modified-link behavior. Verify keyboard/screen-reader flow. |
 | O14 | Medium (scale) | `src/server/routes.ts:208-259,889,1056,1336` | Public catalog and several admin lists load and filter unbounded result sets in application memory. | Add validated pagination and DB-side filtering/sorting with stable order. Preserve current default storefront behavior. |
 | P1 | Low (maintenance) | `package.json`; `firebase-applet-config.json` | `@google/genai` has no source usage. Firebase config is present without active imports in this source snapshot. Existing schema comments refer to Firebase Auth. No code/config was removed because Firebase compatibility must be verified before removal. | Confirm external Firebase usage and deployed credentials, then remove only confirmed-unused package/config. |
-| P2 | Low (maintainability) | `package.json`; project root | Package still identifies as `react-example`; no project README was found. | Set the real package name and document setup, environment, migrations, and deployment. |
-| P3 | Low (audit trail) | project root | No maintained security audit report existed before this file. | Keep this report updated as findings are fixed and verified. |
+| P2 | Low (maintainability) — **fixed in this branch** | `package.json`; `README.md` | Package is named `web-sword`; README documents setup, environment, tests, migrations, uploads and deployment. | Keep setup guidance current. |
+| P3 | Low (audit trail) — **fixed in this branch** | `AUDIT.md` | This report is tracked and updated with implementation and verification status. | Keep it current. |
 
 ## Existing protections confirmed
 
@@ -63,8 +63,14 @@ No production credentials or real Telegram notifications were used. No database 
 - **K2:** shared real-calendar-date validation now applies to booking and schedule exception input. Regression test passed after demonstrating the failure first.
 - **O8:** login errors expose only a generic temporary-unavailability message; safe configuration diagnostics remain in server logs.
 - **O11:** product image upload now uses a functional React state update and merges with the latest form state.
+- **Y1:** admin booking reschedule checks work hours, breaks, exceptions and availability transactionally.
+- **Y9:** admin password utility takes its email as a command-line argument.
+- **O1:** order and booking phone numbers normalize consistently to E.164.
+- **O4:** schedule and exception schema checks enforce calendar and time ordering.
+- **O2:** malformed JSON and multipart errors use safe JSON responses; **O3** (missing product DELETE returns 404) remains open.
+- Rate limiting uses Express-resolved client IP, but the store remains in-memory (Y2 partial).
 
-Local TypeScript, the upload and date regression tests, all 12 existing rules tests, and the production build pass after these fixes. The build still shows the non-blocking Vite `__dirname` warning noted above.
+All 9 test files, TypeScript, production build and Bun dependency audit pass locally. The latest audit-branch Vercel deployment is READY. Live Neon integration, authenticated browser flows, and Blob upload/readback remain unverified.
 
 
 ## Storage provisioned
