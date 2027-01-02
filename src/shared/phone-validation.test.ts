@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBookingSchema, createOrderSchema } from './validation';
