@@ -676,14 +676,14 @@ export function createApiRouter(): Router {
         console.error(
           `[auth] Missing or invalid environment variable: ${configResult.missingOrInvalidVar} (${configResult.reason})`
         );
-        res.status(503).json({ error: 'Вход временно недоступен. Попробуйте позже.' });
+        res.status(503).json({ error: 'Sign-in is temporarily unavailable. Please try again later.' });
         return;
       }
 
       const rawEmail = typeof req.body?.email === 'string' ? req.body.email : '';
       const rawPassword = typeof req.body?.password === 'string' ? req.body.password : '';
       if (!rawEmail.trim() || !rawPassword || Buffer.byteLength(rawPassword, 'utf8') > 1024) {
-        res.status(401).json({ error: 'Неверный email или пароль' });
+        res.status(401).json({ error: 'Invalid email or password.' });
         return;
       }
 
@@ -706,7 +706,7 @@ export function createApiRouter(): Router {
         const valid = await withTimeout(verifyPassword(user?.passwordHash ?? null, rawPassword), 10_000, 'admin-login-verify');
 
         if (!valid || !user) {
-          res.status(401).json({ error: 'Неверный email или пароль' });
+          res.status(401).json({ error: 'Invalid email or password.' });
           return;
         }
 
@@ -730,7 +730,7 @@ export function createApiRouter(): Router {
           '[auth] Admin login error:',
           error instanceof Error ? error.message : 'Unknown error'
         );
-        res.status(500).json({ error: 'Ошибка проверки входа. Попробуйте позже.' });
+        res.status(500).json({ error: 'Unable to verify sign-in. Please try again.' });
       }
     }
   );
