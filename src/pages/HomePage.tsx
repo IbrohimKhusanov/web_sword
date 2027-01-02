@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type MouseEvent } from 'react';
 import { ArrowRight, Scissors } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { pickLocalizedField } from '../shared/i18n';
@@ -10,6 +10,16 @@ import type { PublicProduct } from '../types/store';
 type ShearFinderPurpose = 'cutting' | 'thinning';
 type ShearFinderExperience = 'new' | 'experienced';
 type ShearFinderHand = 'small' | 'medium' | 'large';
+
+function navigateInternalLink(
+  event: MouseEvent<HTMLAnchorElement>,
+  navigate: (path: string) => void,
+  target: string,
+) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(target);
+}
 
 function ShearFinder() {
   const { t, locale } = useStore();
@@ -373,10 +383,7 @@ export function HomePage() {
             </div>
             <a
               href={localePath('/catalog')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(localePath('/catalog'));
-              }}
+              onClick={(e) => navigateInternalLink(e, navigate, localePath('/catalog'))}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#111214] hover:text-[#8E6F3E] transition-colors whitespace-nowrap shrink-0"
             >
               <span>{t.home.featuredAction}</span>
@@ -389,10 +396,7 @@ export function HomePage() {
               <a
                 key={cat.id}
                 href={`${localePath('/catalog')}?category=${encodeURIComponent(cat.slug)}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate(`${localePath('/catalog')}?category=${encodeURIComponent(cat.slug)}`);
-                }}
+                onClick={(e) => navigateInternalLink(e, navigate, `${localePath('/catalog')}?category=${encodeURIComponent(cat.slug)}`)}
                 className="group flex min-w-0 items-center gap-4 overflow-hidden rounded-2xl border border-[#DFDBD2] bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B99A68] hover:shadow-[var(--sword-shadow-card)] sm:gap-5 sm:p-5"
               >
                 <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-[#E5E0D6] bg-[#111214] sm:h-24 sm:w-24">
@@ -437,10 +441,7 @@ export function HomePage() {
           </div>
           <a
             href={localePath('/catalog')}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate(localePath('/catalog'));
-            }}
+            onClick={(e) => navigateInternalLink(e, navigate, localePath('/catalog'))}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#111214] hover:text-[#8E6F3E] transition-colors whitespace-nowrap shrink-0"
           >
             <span>{t.home.featuredAction}</span>
@@ -548,10 +549,7 @@ export function HomePage() {
                 </button>
                 <a
                   href={localePath('/services/sharpening')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(localePath('/services/sharpening'));
-                  }}
+                  onClick={(e) => navigateInternalLink(e, navigate, localePath('/services/sharpening'))}
                   className="text-xs font-semibold text-[#2B5C8A] hover:text-[#10151C] underline underline-offset-4 whitespace-nowrap"
                 >
                   {t.common.viewDetails}
@@ -602,10 +600,7 @@ export function HomePage() {
                 </button>
                 <a
                   href={localePath('/services/repair')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(localePath('/services/repair'));
-                  }}
+                  onClick={(e) => navigateInternalLink(e, navigate, localePath('/services/repair'))}
                   className="text-xs font-semibold text-[#2B5C8A] hover:text-[#10151C] underline underline-offset-4 whitespace-nowrap"
                 >
                   {t.common.viewDetails}
