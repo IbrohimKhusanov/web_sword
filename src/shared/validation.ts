@@ -1,3 +1,6 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
 import { z } from 'zod';
 
 export function formatUzs(amount: number): string {
@@ -6,9 +9,36 @@ export function formatUzs(amount: number): string {
   return `${formatted} UZS`;
 }
 
-const phoneRegex = /^[+\d][\d\s()-]{6,22}$/;
+const phoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(32)
+  .transform((phone) => phone.replace(/[\s()-]/g, ''))
+  .refine((phone) => {
+    if (/^0\d{9}$/.test(phone) || /^\d{9}$/.test(phone)) return true;
+    return /^\+?\d{9,15}$/.test(phone);
+  }, 'Invalid phone format')
+  .transform((phone) => {
+    if (/^0\d{9}$/.test(phone)) return `+998${phone.slice(1)}`;
+    if (/^\d{9}$/.test(phone)) return `+998${phone}`;
+    return phone.startsWith('+') ? phone : `+${phone}`;
+  });
 const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidDateLocal(value: string): boolean {
+  if (!dateRegex.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+const dateLocalSchema = z.string().refine(isValidDateLocal, 'Date must be a real calendar date in YYYY-MM-DD format');
+
+function timeToMinutes(value: string): number {
+  const [hours, minutes] = value.split(':').map(Number);
+  return hours * 60 + minutes;
+}
 
 export const orderItemInputSchema = z.object({
   productId: z.number().int().positive(),
@@ -20,7 +50,7 @@ export const createOrderSchema = z
     locale: z.enum(['uz', 'ru', 'en']).default('ru'),
     deliveryMethod: z.enum(['DELIVERY', 'PICKUP']),
     customerName: z.string().trim().min(2).max(120),
-    customerPhone: z.string().trim().regex(phoneRegex, 'Invalid phone format'),
+    customerPhone: phoneSchema,
     region: z.string().trim().max(120).optional().default(''),
     city: z.string().trim().max(120).optional().default(''),
     address: z.string().trim().max(300).optional().default(''),
@@ -59,7 +89,7 @@ export const createBookingSchema = z.object({
   dateLocal: dateLocalSchema,
   startTimeLocal: z.string().regex(timeRegex, 'Time must be HH:MM'),
   customerName: z.string().trim().min(2).max(120),
-  customerPhone: z.string().trim().regex(phoneRegex, 'Invalid phone format'),
+  customerPhone: phoneSchema,
   toolModel: z.string().trim().max(160).optional().default(''),
   problemDescription: z.string().trim().max(800).optional().default(''),
 });
