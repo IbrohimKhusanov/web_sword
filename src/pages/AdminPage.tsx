@@ -13,6 +13,12 @@ import { ServicesScheduleTab } from '../components/admin/ServicesScheduleTab';
 import { BookingsTab } from '../components/admin/BookingsTab';
 import { SettingsStaffTab } from '../components/admin/SettingsStaffTab';
 
+function navigateAdminLink(e: React.MouseEvent<HTMLAnchorElement>, navigate: (path: string) => void, target: string) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(target);
+}
+
 interface VerifiedAdmin {
   email: string;
   role: string;
@@ -285,10 +291,7 @@ export function AdminPage() {
           <div className="pt-1 text-center">
             <a
               href={localePath('/')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(localePath('/'));
-              }}
+              onClick={(e) => navigateAdminLink(e, navigate, localePath('/'))}
               className="inline-block min-h-11 py-3 text-xs text-[#2B5C8A] underline hover:text-[#10151C]"
             >
               Return to store
@@ -322,10 +325,7 @@ export function AdminPage() {
             </span>
             <a
               href={localePath('/')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(localePath('/'));
-              }}
+              onClick={(e) => navigateAdminLink(e, navigate, localePath('/'))}
               className="text-xs underline underline-offset-4 text-[#4A5663] hover:text-[#2B5C8A] whitespace-nowrap"
             >
               View Storefront
