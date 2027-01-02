@@ -56,7 +56,7 @@ export const createOrderSchema = z
 export const createBookingSchema = z.object({
   locale: z.enum(['uz', 'ru', 'en']).default('ru'),
   serviceId: z.number().int().positive(),
-  dateLocal: z.string().regex(dateRegex, 'Date must be YYYY-MM-DD'),
+  dateLocal: dateLocalSchema,
   startTimeLocal: z.string().regex(timeRegex, 'Time must be HH:MM'),
   customerName: z.string().trim().min(2).max(120),
   customerPhone: z.string().trim().regex(phoneRegex, 'Invalid phone format'),
@@ -178,7 +178,7 @@ export const workScheduleItemSchema = z.object({
 });
 
 export const scheduleExceptionCreateSchema = z.object({
-  dateLocal: z.string().regex(dateRegex),
+  dateLocal: dateLocalSchema,
   isClosedAllDay: z.boolean(),
   startTime: z.string().regex(timeRegex).nullable().optional(),
   endTime: z.string().regex(timeRegex).nullable().optional(),
