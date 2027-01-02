@@ -6,6 +6,19 @@ export function formatUzs(amount: number): string {
   return `${formatted} UZS`;
 }
 
+export function formatPhoneForInput(value: string): string {
+  if (!value.trim()) return '';
+  if (value.trim().startsWith('+') && !value.trim().startsWith('+998')) return value;
+
+  let digits = value.replace(/\D/g, '');
+  if (digits.startsWith('998')) digits = digits.slice(3);
+  else if (digits.startsWith('0')) digits = digits.slice(1);
+  digits = digits.slice(0, 9);
+
+  const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean);
+  return `+998${parts.length ? ` ${parts.join(' ')}` : ''}`;
+}
+
 const phoneSchema = z
   .string()
   .trim()
@@ -287,3 +300,4 @@ export const storeSettingsSchema = z.object({
   privacyPolicyRu: z.string().trim().max(8000),
   privacyPolicyEn: z.string().trim().max(8000),
 });
+
