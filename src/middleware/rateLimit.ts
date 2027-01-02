@@ -4,14 +4,15 @@ interface Bucket {
   timestamps: number[];
 }
 
+export function getRateLimitClientIp(req: Pick<Request, 'ip' | 'socket'>): string {
+  return req.ip || req.socket.remoteAddress || 'unknown';
+}
+
 export function createRateLimiter(options: { windowMs: number; maxRequests: number; keyPrefix: string }) {
   const buckets = new Map<string, Bucket>();
 
   return (req: Request, res: Response, next: NextFunction): void => {
-    const ip =
-      (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
-      req.socket.remoteAddress ||
-      'unknown';
+    const ip = getRateLimitClientIp(req);
     const key = `${options.keyPrefix}:${ip}`;
     const now = Date.now();
     const cutoff = now - options.windowMs;

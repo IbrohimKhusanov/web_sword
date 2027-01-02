@@ -1,8 +1,13 @@
 import argon2 from 'argon2';
 import pg from 'pg';
 import { emitKeypressEvents } from 'node:readline';
+import { parseAdminEmail } from './adminEmail.mjs';
 
-const ADMIN_EMAIL = 'xusanovibrohim133@gmail.com';
+const adminEmail = parseAdminEmail(process.argv[2]);
+if (!adminEmail) {
+  console.error('Usage: node scripts/set-admin-password.mjs <admin-email>');
+  process.exit(1);
+}
 const databaseUrl = process.env.DATABASE_URL?.trim();
 
 if (!databaseUrl) {
@@ -76,7 +81,7 @@ try {
        AND role = 'ADMIN'
        AND is_active = true
      RETURNING id`,
-    [passwordHash, ADMIN_EMAIL]
+    [passwordHash, adminEmail]
   );
 
   if (result.rowCount !== 1) {

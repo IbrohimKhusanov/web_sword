@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Minus, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { createOrderSchema, formatUzs } from '../shared/validation';
+import { createOrderSchema, formatPhoneForInput, formatUzs } from '../shared/validation';
 
 interface OrderSuccessData {
   orderNumber: string;
@@ -257,8 +257,11 @@ export function CheckoutPage() {
                     required
                     value={customerPhone}
                     onChange={(e) => {
-                      setCustomerPhone(e.target.value);
+                      setCustomerPhone(formatPhoneForInput(e.target.value));
                       setFieldErrors((prev) => ({ ...prev, customerPhone: '' }));
+                    }}
+                    onFocus={() => {
+                      if (!customerPhone) setCustomerPhone('+998');
                     }}
                     placeholder="+998 90 123 45 67"
                     aria-invalid={Boolean(fieldErrors.customerPhone)}

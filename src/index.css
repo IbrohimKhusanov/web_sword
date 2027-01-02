@@ -5,29 +5,32 @@
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-graphite: #111214;
-  --color-deep-black: #08090a;
-  --color-steel: #a8adb3;
-  --color-ivory: #f3f1ec;
-  --color-brass: #a98956;
-  --color-brass-light: #c3a674;
+  --color-graphite: #10151c;
+  --color-deep-black: #10151c;
+  --color-steel: #a9b4c0;
+  --color-ivory: #f5f2eb;
+  --color-brass: #f26a1b;
+  --color-brass-light: #ff8a4a;
 }
 
 :root {
-  --sword-graphite: #111214;
-  --sword-black: #08090a;
-  --sword-steel: #a8adb3;
-  --sword-ivory: #f3f1ec;
+  --sword-graphite: #10151c;
+  --sword-black: #10151c;
+  --sword-steel: #a9b4c0;
+  --sword-ivory: #f5f2eb;
   --sword-white: #ffffff;
-  --sword-brass: #a98956;
-  --sword-brass-light: #c3a674;
+  --sword-brass: #f26a1b;
+  --sword-brass-light: #ff8a4a;
 
-  --sword-border-light: #dcd8cf;
-  --sword-border-dark: #25282e;
-  --sword-ink-light: #111214;
-  --sword-ink-muted-light: #52565d;
-  --sword-ink-dark: #f3f1ec;
-  --sword-ink-muted-dark: #a8adb3;
+  --sword-border-light: #d7dce2;
+  --sword-border-dark: #35404b;
+  --sword-ink-light: #10151c;
+  --sword-ink-muted-light: #4a5663;
+  --sword-ink-dark: #f5f2eb;
+  --sword-ink-muted-dark: #a9b4c0;
+  --sword-tempering-blue: #2b5c8a;
+  --sword-spark: #f26a1b;
+  --sword-burnt-copper: #9a3f0b;
 
   --sword-radius-sm: 8px;
   --sword-radius-md: 14px;
@@ -57,7 +60,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--sword-brass);
+    outline: 2px solid var(--sword-tempering-blue);
     outline-offset: 3px;
   }
 
@@ -100,7 +103,7 @@
   gap: 0.55rem;
   border: 1px solid transparent;
   border-radius: 9999px;
-  background: var(--sword-brass);
+  background: var(--sword-spark);
   color: var(--sword-black);
   padding: 0 1rem;
   font-size: 0.75rem;
@@ -141,7 +144,7 @@
 }
 
 .sword-button-primary {
-  background: var(--sword-brass);
+  background: var(--sword-spark);
   color: var(--sword-black);
 }
 
@@ -211,6 +214,27 @@
   border-radius: 9999px;
 }
 
+.sword-cut-edge {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.75rem), calc(100% - 0.75rem) 100%, 0 100%);
+}
+
+.sword-cut-rule {
+  position: relative;
+  isolation: isolate;
+}
+
+.sword-cut-rule::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  bottom: -1px;
+  width: 4.5rem;
+  height: 2px;
+  background: var(--sword-tempering-blue);
+  transform: skewX(-14deg);
+}
+
 @media (min-width: 640px) {
   .sword-site-container {
     width: min(calc(100% - 3rem), var(--sword-container));
@@ -230,5 +254,16 @@
 
 .sword-enter {
   animation: swordFadeRise 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sword-success-spark {
+  transform-origin: center;
+  animation: swordSpark 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes swordSpark {
+  0% { opacity: 0.4; transform: scale(0.72); }
+  65% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
 }
 

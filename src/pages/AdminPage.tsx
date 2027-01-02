@@ -13,6 +13,12 @@ import { ServicesScheduleTab } from '../components/admin/ServicesScheduleTab';
 import { BookingsTab } from '../components/admin/BookingsTab';
 import { SettingsStaffTab } from '../components/admin/SettingsStaffTab';
 
+function navigateAdminLink(e: React.MouseEvent<HTMLAnchorElement>, navigate: (path: string) => void, target: string) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(target);
+}
+
 interface VerifiedAdmin {
   email: string;
   role: string;
@@ -127,22 +133,20 @@ export function AdminPage() {
         ok?: boolean;
         admin?: VerifiedAdmin;
         error?: string;
-        missingEnvVar?: string;
-        configReason?: string;
       };
 
       if (res.status === 401) {
-        setAuthError('Неверный email или пароль');
+        setAuthError('Invalid email or password.');
         return;
       }
 
-      if (res.status === 503 && body.configReason) {
-        setAuthError(`${body.error || 'Серверная авторизация не настроена.'} (${body.configReason})`);
+      if (res.status === 503) {
+        setAuthError(body.error || 'Sign-in is temporarily unavailable. Please try again later.');
         return;
       }
 
       if (!res.ok || !body.ok || !body.admin) {
-        setAuthError(body.error || 'Неверный email или пароль');
+        setAuthError(body.error || 'Invalid email or password.');
         return;
       }
 
@@ -150,7 +154,7 @@ export function AdminPage() {
       setVerifiedAdmin(body.admin);
       navigate(getNextTarget());
     } catch {
-      setAuthError('Ошибка соединения с сервером. Попробуйте ещё раз.');
+      setAuthError('Could not connect to the server. Please try again.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -178,8 +182,8 @@ export function AdminPage() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-[#F3F1EC] flex items-center justify-center p-6 text-sm text-[#52565D]">
-        Проверка сессии администратора...
+      <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center p-6 text-sm text-[#4A5663]">
+        Verifying admin session...
       </div>
     );
   }
@@ -188,29 +192,29 @@ export function AdminPage() {
   if (!verifiedAdmin) {
     if (!isLoginRoute) {
       return (
-        <div className="min-h-screen bg-[#F3F1EC] flex items-center justify-center p-6 text-sm text-[#52565D]">
-          Перенаправление на страницу входа...
+        <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center p-6 text-sm text-[#4A5663]">
+          Redirecting to sign in...
         </div>
       );
     }
 
     return (
-      <div className="min-h-screen bg-[#08090A] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white border border-[#DFDBD2] rounded-[6px] p-8 space-y-6">
+      <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white border border-[#D7DCE2] p-8 space-y-6 shadow-[var(--sword-shadow-card)]">
           <div className="space-y-4">
             <img
               src="/assets/sword-logo-dark.png"
               alt="SWORD"
               className="h-7 w-auto object-contain"
             />
-            <div className="flex items-center gap-2.5 text-[#111214]">
-              <ShieldCheck className="w-5 h-5 text-[#8E6F3E]" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 text-[#10151C]">
+              <ShieldCheck className="w-5 h-5 text-[#2B5C8A]" aria-hidden="true" />
               <h1 className="text-xl font-bold">SWORD Admin Console</h1>
             </div>
           </div>
 
           <p className="text-sm text-[#52565D] leading-relaxed">
-            Служебный вход для администратора магазина. Введите email и пароль.
+            Sign in to manage the SWORD store.
           </p>
 
           {authError && (
@@ -224,7 +228,7 @@ export function AdminPage() {
 
           <form onSubmit={(e) => void handleLoginSubmit(e)} className="space-y-4" noValidate>
             <div className="space-y-1.5">
-              <label htmlFor="admin-email" className="block text-xs font-medium text-[#111214]">
+              <label htmlFor="admin-email" className="block text-xs font-medium text-[#10151C]">
                 Email
               </label>
               <input
@@ -237,13 +241,13 @@ export function AdminPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@sword.uz"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#D4CFC4] rounded-[4px] bg-white text-[#111214] focus:outline-none focus:border-[#111214] disabled:opacity-60"
+                className="sword-field min-h-12 w-full px-3.5 text-sm disabled:opacity-60"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="admin-password" className="block text-xs font-medium text-[#111214]">
-                Пароль
+              <label htmlFor="admin-password" className="block text-xs font-medium text-[#10151C]">
+                Password
               </label>
               <div className="relative">
                 <input
@@ -255,15 +259,15 @@ export function AdminPage() {
                   disabled={submitting}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 pr-11 text-sm border border-[#D4CFC4] rounded-[4px] bg-white text-[#111214] focus:outline-none focus:border-[#111214] disabled:opacity-60"
+                  className="sword-field min-h-12 w-full px-3.5 pr-11 text-sm disabled:opacity-60"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
                   disabled={submitting}
-                  className="absolute inset-y-0 right-0 px-3 inline-flex items-center justify-center text-[#52565D] hover:text-[#111214] focus:outline-none"
+                  className="absolute inset-y-0 right-0 px-3 inline-flex items-center justify-center text-[#4A5663] hover:text-[#10151C] focus-visible:outline-2 focus-visible:outline-[#2B5C8A]"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -277,23 +281,20 @@ export function AdminPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-5 text-sm font-semibold bg-[#111214] text-[#F3F1EC] hover:bg-[#23262B] disabled:opacity-60 disabled:cursor-not-allowed rounded-[4px] transition-colors inline-flex items-center justify-center gap-2"
+              className="sword-button-primary min-h-12 w-full disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{submitting ? 'Выполняется вход...' : 'Войти'}</span>
+              <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
             </button>
           </form>
 
           <div className="pt-1 text-center">
             <a
               href={localePath('/')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(localePath('/'));
-              }}
-              className="inline-block py-2 text-xs text-[#52565D] underline hover:text-[#111214]"
+              onClick={(e) => navigateAdminLink(e, navigate, localePath('/'))}
+              className="inline-block min-h-11 py-3 text-xs text-[#2B5C8A] underline hover:text-[#10151C]"
             >
-              Вернуться в магазин
+              Return to store
             </a>
           </div>
         </div>
@@ -310,48 +311,45 @@ export function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F3F1EC] text-[#111214]">
-      <header className="bg-[#08090A] text-[#F3F1EC] border-b border-[#23262B]">
+    <div className="min-h-screen bg-[#F5F2EB] text-[#10151C]">
+      <header className="bg-white text-[#10151C] border-b border-[#D7DCE2]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           <div className="flex items-center gap-6">
             <img
-              src="/assets/sword-logo-white.png"
+              src="/assets/sword-logo-dark.png"
               alt="SWORD"
               className="h-6 w-auto object-contain"
             />
-            <span className="font-mono text-xs uppercase tracking-widest text-[#A98956] whitespace-nowrap">
+            <span className="font-mono text-xs uppercase tracking-widest text-[#2B5C8A] whitespace-nowrap">
               Admin
             </span>
             <a
               href={localePath('/')}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(localePath('/'));
-              }}
-              className="text-xs underline underline-offset-4 text-[#A8ADB3] hover:text-white whitespace-nowrap"
+              onClick={(e) => navigateAdminLink(e, navigate, localePath('/'))}
+              className="text-xs underline underline-offset-4 text-[#4A5663] hover:text-[#2B5C8A] whitespace-nowrap"
             >
               View Storefront
             </a>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden sm:inline text-xs font-mono text-[#A8ADB3]">
+            <span className="hidden sm:inline text-xs font-mono text-[#4A5663]">
               {verifiedAdmin.email}
             </span>
             <button
               type="button"
               disabled={signingOut}
               onClick={() => void handleSignOut()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#2D3138] hover:border-white disabled:opacity-50 rounded-[4px]"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 text-xs border border-[#D7DCE2] hover:border-[#2B5C8A] disabled:opacity-50"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{signingOut ? 'Выход...' : 'Выйти'}</span>
+              <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
             </button>
           </div>
         </div>
       </header>
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <nav className="flex flex-wrap gap-2 border-b border-[#DCD8CF] pb-4" aria-label="Admin sections">
+        <nav className="flex flex-wrap gap-2 border-b border-[#D7DCE2] pb-4" aria-label="Admin sections">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -359,8 +357,8 @@ export function AdminPage() {
               onClick={() => navigate(getAdminPathForTab(tab.id))}
               className={`px-4 py-2 text-xs font-semibold border rounded-[4px] transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-[#111214] text-[#F3F1EC] border-[#111214]'
-                  : 'bg-white text-[#111214] border-[#DCD8CF] hover:border-[#111214]'
+                  ? 'bg-[#2B5C8A] text-white border-[#2B5C8A]'
+                  : 'bg-white text-[#10151C] border-[#D7DCE2] hover:border-[#2B5C8A]'
               }`}
             >
               {tab.label}
@@ -377,3 +375,4 @@ export function AdminPage() {
     </div>
   );
 }
+

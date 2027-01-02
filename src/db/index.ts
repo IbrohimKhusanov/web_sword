@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema.ts';
+import { getSqlSslConfig } from './ssl.ts';
 
 declare global {
   var _postgresPool: Pool | undefined;
@@ -11,8 +12,7 @@ export const createPool = () => {
     const databaseUrl = process.env.DATABASE_URL?.trim();
     const useConnectionString = Boolean(databaseUrl);
     const maxConnections = process.env.VERCEL ? 3 : 10;
-    const sslOption =
-      process.env.SQL_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+    const sslOption = getSqlSslConfig(process.env);
 
     global._postgresPool = new Pool(
       useConnectionString
@@ -45,3 +45,4 @@ export const createPool = () => {
 
 export const pool = createPool();
 export const db = drizzle(pool, { schema });
+

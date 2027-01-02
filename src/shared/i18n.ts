@@ -128,6 +128,27 @@ export interface UiDictionary {
     deliverySummaryTitle: string;
     deliverySummaryBody: string;
     pickupSummaryTitle: string;
+    finderTitle: string;
+    finderBody: string;
+    finderWorkLabel: string;
+    finderStraight: string;
+    finderThinning: string;
+    finderExperienceLabel: string;
+    finderNew: string;
+    finderExperienced: string;
+    finderHandLabel: string;
+    finderSmall: string;
+    finderMedium: string;
+    finderLarge: string;
+    finderSubmit: string;
+    finderLoading: string;
+    finderEmpty: string;
+    finderError: string;
+    finderNote: string;
+    finderNewNote: string;
+    finderExperiencedNote: string;
+    sizeGuideTitle: string;
+    sizeGuideBody: string;
   };
   catalog: {
     title: string;
@@ -242,6 +263,8 @@ export interface UiDictionary {
     bookingNumberLabel: string;
     scheduledFor: string;
     slotConflictError: string;
+    previousStep: string;
+    nextStep: string;
   };
   pages: {
     deliveryTitle: string;
@@ -350,6 +373,27 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       deliverySummaryTitle: 'Доставка по Узбекистану',
       deliverySummaryBody: 'Стоимость и условия доставки подтверждает менеджер при оформлении заказа.',
       pickupSummaryTitle: 'Самовывоз и график',
+      finderTitle: 'Подберите ножницы под свою работу',
+      finderBody: 'Ответьте на три вопроса — покажем модели из каталога с подходящим назначением и размером полотна.',
+      finderWorkLabel: 'Какой срез нужен чаще?',
+      finderStraight: 'Прямой срез',
+      finderThinning: 'Филировка',
+      finderExperienceLabel: 'Ваш опыт',
+      finderNew: 'Начинаю работать',
+      finderExperienced: 'Опытный мастер',
+      finderHandLabel: 'Размер руки',
+      finderSmall: 'Небольшая',
+      finderMedium: 'Средняя',
+      finderLarge: 'Крупная',
+      finderSubmit: 'Подобрать модели',
+      finderLoading: 'Ищем модели в каталоге…',
+      finderEmpty: 'Подходящих моделей сейчас нет. Посмотрите полный каталог или свяжитесь с менеджером.',
+      finderError: 'Не удалось загрузить каталог. Попробуйте ещё раз.',
+      finderNote: 'Подбор опирается на назначение и размер, указанные в карточках товаров. Проверьте характеристики модели перед заказом.',
+      finderNewNote: 'Если вы только начинаете, сверьте длину полотна и посадку рукояти с менеджером перед покупкой.',
+      finderExperiencedNote: 'Для точного выбора сравните длину полотна и параметры рукояти в карточках моделей.',
+      sizeGuideTitle: 'Сравните длину полотна',
+      sizeGuideBody: 'Шкала показывает дюймы. Нажмите размер, чтобы открыть соответствующие модели из каталога.',
     },
     catalog: {
       title: 'Каталог инструментов SWORD',
@@ -467,6 +511,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Номер записи',
       scheduledFor: 'Выбранное время (Asia/Tashkent)',
       slotConflictError: 'Это время только что заняли. Выберите другой свободный интервал.',
+      previousStep: 'Назад',
+      nextStep: 'Далее',
     },
     pages: {
       deliveryTitle: 'Доставка по Узбекистану и самовывоз',
@@ -573,6 +619,27 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       deliverySummaryTitle: "O'zbekiston bo'ylab yetkazib berish",
       deliverySummaryBody: 'Yetkazib berish narxi va shartlarini buyurtma vaqtida menejer tasdiqlaydi.',
       pickupSummaryTitle: 'Olib ketish va ish vaqti',
+      finderTitle: 'Ishingizga mos qaychini toping',
+      finderBody: "Uchta savolga javob bering — katalogdagi vazifasi va tig' o'lchami mos modellarni ko'rsatamiz.",
+      finderWorkLabel: 'Ko‘proq qaysi kesim kerak?',
+      finderStraight: 'Tekis kesish',
+      finderThinning: 'Filirovka',
+      finderExperienceLabel: 'Tajribangiz',
+      finderNew: 'Endi boshlayapman',
+      finderExperienced: 'Tajribali usta',
+      finderHandLabel: 'Qo‘l o‘lchami',
+      finderSmall: 'Kichik',
+      finderMedium: 'O‘rtacha',
+      finderLarge: 'Katta',
+      finderSubmit: 'Modellarni tanlash',
+      finderLoading: 'Katalogdan modellar qidirilmoqda…',
+      finderEmpty: 'Hozir mos model topilmadi. To‘liq katalogni ko‘ring yoki menejerga yozing.',
+      finderError: 'Katalogni yuklab bo‘lmadi. Qayta urinib ko‘ring.',
+      finderNote: 'Tanlov mahsulot kartasidagi vazifa va tig‘ o‘lchamiga asoslanadi. Buyurtmadan oldin model xususiyatlarini tekshiring.',
+      finderNewNote: "Yangi boshlayotgan bo'lsangiz, xariddan oldin tig' uzunligi va dastak qulayligini menejer bilan aniqlashtiring.",
+      finderExperiencedNote: "Aniq tanlov uchun modellardagi tig' uzunligi va dastak xususiyatlarini solishtiring.",
+      sizeGuideTitle: "Tig' uzunligini solishtiring",
+      sizeGuideBody: "Shkala dyuymda berilgan. O'lchamni bosing — katalogdagi mos modellar ochiladi.",
     },
     catalog: {
       title: 'SWORD asboblar katalogi',
@@ -690,6 +757,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Yozilish raqami',
       scheduledFor: 'Tanlangan vaqt (Asia/Tashkent)',
       slotConflictError: "Bu vaqt hozirgina band qilindi. Boshqa bo'sh vaqtni tanlang.",
+      previousStep: 'Orqaga',
+      nextStep: 'Keyingi',
     },
     pages: {
       deliveryTitle: "O'zbekiston bo'ylab yetkazib berish va olib ketish",
@@ -796,6 +865,27 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       deliverySummaryTitle: 'Delivery across Uzbekistan',
       deliverySummaryBody: 'Delivery cost and arrangement are confirmed directly by our manager.',
       pickupSummaryTitle: 'Store pickup & hours',
+      finderTitle: 'Find shears for your work',
+      finderBody: 'Answer three questions to see catalog models with a matching purpose and blade size.',
+      finderWorkLabel: 'Which cutting work do you do most?',
+      finderStraight: 'Straight cutting',
+      finderThinning: 'Thinning',
+      finderExperienceLabel: 'Your experience',
+      finderNew: 'I’m getting started',
+      finderExperienced: 'Experienced stylist',
+      finderHandLabel: 'Hand size',
+      finderSmall: 'Small',
+      finderMedium: 'Medium',
+      finderLarge: 'Large',
+      finderSubmit: 'Find matching models',
+      finderLoading: 'Searching the catalog…',
+      finderEmpty: 'No matching models are available right now. Browse the full catalog or contact the store.',
+      finderError: 'The catalog could not be loaded. Please try again.',
+      finderNote: 'Recommendations use the purpose and blade size listed on each product. Review the model specifications before ordering.',
+      finderNewNote: 'If you are new to the craft, ask the store to help confirm blade length and handle fit before ordering.',
+      finderExperiencedNote: 'For a precise choice, compare blade length and handle details across the product cards.',
+      sizeGuideTitle: 'Compare blade lengths',
+      sizeGuideBody: 'The scale is in inches. Select a size to view matching models in the catalog.',
     },
     catalog: {
       title: 'SWORD Instrument Catalog',
@@ -913,6 +1003,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Booking Number',
       scheduledFor: 'Scheduled time (Asia/Tashkent)',
       slotConflictError: 'This slot was just booked by someone else. Please pick another time.',
+      previousStep: 'Back',
+      nextStep: 'Continue',
     },
     pages: {
       deliveryTitle: 'Delivery Across Uzbekistan & Store Pickup',

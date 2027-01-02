@@ -123,12 +123,19 @@ export function CatalogTab({ onMutated }: { onMutated: () => void }) {
         method: 'POST',
         body: fd,
       });
-      setEditingProd({
-        ...editingProd,
-        images: [
-          ...editingProd.images,
-          { url: uploaded.url, alt: editingProd.translations[0]?.name || 'SWORD', sortOrder: editingProd.images.length },
-        ],
+      setEditingProd((current) => {
+        if (!current) return current;
+        return {
+          ...current,
+          images: [
+            ...current.images,
+            {
+              url: uploaded.url,
+              alt: current.translations[0]?.name || 'SWORD',
+              sortOrder: current.images.length,
+            },
+          ],
+        };
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed');
@@ -177,6 +184,7 @@ export function CatalogTab({ onMutated }: { onMutated: () => void }) {
   };
 
   const handleDeleteProduct = async (id: number) => {
+    if (!window.confirm('Delete this product? This action cannot be undone.')) return;
     setError(null);
     try {
       await adminFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
