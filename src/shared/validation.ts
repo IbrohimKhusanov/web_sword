@@ -222,6 +222,20 @@ export const scheduleExceptionCreateSchema = z.object({
   }
 });
 
+export const adminBookingUpdateSchema = z.object({
+  status: z.enum(['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED']).optional(),
+  dateLocal: dateLocalSchema.optional(),
+  startTimeLocal: z.string().regex(timeRegex).optional(),
+  adminNote: z.string().trim().max(2000).optional(),
+}).superRefine((update, ctx) => {
+  if ((update.dateLocal === undefined) !== (update.startTimeLocal === undefined)) {
+    ctx.addIssue({ code: 'custom', path: ['dateLocal'], message: 'Rescheduling requires both a date and a start time.' });
+  }
+  if (Object.values(update).every((value) => value === undefined)) {
+    ctx.addIssue({ code: 'custom', message: 'At least one booking field must be updated.' });
+  }
+});
+
 export const storeSettingsSchema = z.object({
   brandName: z.string().trim().min(1).max(120),
   phone: z.string().trim().max(60),
