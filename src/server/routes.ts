@@ -49,6 +49,7 @@ import {
   tashkentDateTimeToUtc,
 } from '../shared/scheduling.ts';
 import {
+  adminBookingUpdateSchema,
   categoryUpsertSchema,
   createBookingSchema,
   createOrderSchema,
@@ -1358,17 +1359,12 @@ export function createApiRouter(): Router {
       return;
     }
 
-    const nextStatus = typeof req.body?.status === 'string' ? req.body.status : undefined;
-    const nextDateLocal = typeof req.body?.dateLocal === 'string' ? req.body.dateLocal : undefined;
-    const nextStartTimeLocal =
-      typeof req.body?.startTimeLocal === 'string' ? req.body.startTimeLocal : undefined;
-    const adminNote = typeof req.body?.adminNote === 'string' ? req.body.adminNote : undefined;
-
-    const allowedStatuses = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
-    if (nextStatus && !allowedStatuses.includes(nextStatus)) {
-      res.status(400).json({ error: 'Invalid booking status' });
+    const parsed = adminBookingUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
       return;
     }
+    const { status: nextStatus, dateLocal: nextDateLocal, startTimeLocal: nextStartTimeLocal, adminNote } = parsed.data;
 
     try {
       const updated = await db.transaction(async (tx) => {
@@ -1401,21 +1397,36 @@ export function createApiRouter(): Router {
           nextStartTimeLocal &&
           (nextDateLocal !== existing.dateLocal || nextStartTimeLocal !== existing.startTimeLocal)
         ) {
+          const targetDayOfWeek = getDayOfWeekForLocalDate(nextDateLocal);
+          const [scheduleRows, exceptionRows, bookingRows] = await Promise.all([
+            tx.select().from(workSchedules).where(eq(workSchedules.dayOfWeek, targetDayOfWeek)).limit(1),
+            tx.select().from(scheduleExceptions).where(eq(scheduleExceptions.dateLocal, nextDateLocal)),
+            tx
+              .select({ id: bookings.id, startAt: bookings.startAt, endAt: bookings.endAt, status: bookings.status })
+              .from(bookings)
+              .where(eq(bookings.dateLocal, nextDateLocal)),
+          ]);
+          const matchingSlot = computeAvailableSlots({
+            dateLocal: nextDateLocal,
+            durationMinutes: existing.durationMinutesSnapshot,
+            schedule: scheduleRows[0],
+            exceptions: exceptionRows,
+            existingBookings: bookingRows
+              .filter((booking) => booking.id !== existing.id)
+              .map(({ startAt, endAt, status }) => ({ startAt, endAt, status })),
+          }).find((slot) => slot.startTimeLocal === nextStartTimeLocal);
+          if (!matchingSlot) {
+            throw new Error('SLOT_UNAVAILABLE');
+          }
+
           await tx.delete(bookingSlotLocks).where(eq(bookingSlotLocks.bookingId, existing.id));
 
-          const startAt = tashkentDateTimeToUtc(nextDateLocal, nextStartTimeLocal);
+          const startAt = tashkentDateTimeToUtc(nextDateLocal, matchingSlot.startTimeLocal);
           const endAt = new Date(startAt.getTime() + existing.durationMinutesSnapshot * 60_000);
-          const endMinutes =
-            Number(nextStartTimeLocal.split(':')[0]) * 60 +
-            Number(nextStartTimeLocal.split(':')[1]) +
-            existing.durationMinutesSnapshot;
-          const endTimeLocal = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(
-            endMinutes % 60
-          ).padStart(2, '0')}`;
 
           const locks = buildSlotLockTimestamps(
             nextDateLocal,
-            nextStartTimeLocal,
+            matchingSlot.startTimeLocal,
             existing.durationMinutesSnapshot
           );
           await tx.insert(bookingSlotLocks).values(
@@ -1429,8 +1440,8 @@ export function createApiRouter(): Router {
             .update(bookings)
             .set({
               dateLocal: nextDateLocal,
-              startTimeLocal: nextStartTimeLocal,
-              endTimeLocal,
+              startTimeLocal: matchingSlot.startTimeLocal,
+              endTimeLocal: matchingSlot.endTimeLocal,
               startAt,
               endAt,
               status: effectiveStatus,
@@ -1477,6 +1488,10 @@ export function createApiRouter(): Router {
       }
       if (isPgUniqueViolation(error)) {
         res.status(409).json({ error: 'Target time slot is already occupied by another booking.' });
+        return;
+      }
+      if (error instanceof Error && error.message === 'SLOT_UNAVAILABLE') {
+        res.status(409).json({ error: 'Target time slot is outside working hours or no longer available.' });
         return;
       }
       console.error('Update booking error:', error);
