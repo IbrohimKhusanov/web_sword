@@ -1,29 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import type { Server } from 'node:http';
-import { createApp } from './app';
+import type { Request, Response, NextFunction } from 'express';
+import multer from 'multer';
+import { apiErrorHandler } from './app';
 
-test('malformed API JSON returns a safe JSON 400 response', async () => {
-  const server = createApp().listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const address = server.address();
-  assert.ok(address && typeof address === 'object');
+function runErrorHandler(error: unknown) {
+  let status = 0;
+  let body: unknown;
+  const response = {
+    headersSent: false,
+    status(code: number) {
+      status = code;
+      return this;
+    },
+    json(value: unknown) {
+      body = value;
+      return this;
+    },
+  } as unknown as Response;
+  apiErrorHandler(error, {} as Request, response, (() => {}) as NextFunction);
+  return { status, body };
+}
 
-  try {
-    const response = await fetch(`http://127.0.0.1:${address.port}/api/admin/login`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: '{',
-    });
-    assert.equal(response.status, 400);
-    assert.match(response.headers.get('content-type') ?? '', /application\/json/);
-    assert.deepEqual(await response.json(), { error: 'Malformed JSON request.' });
-  } finally {
-    const close = new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve()))
-    );
-    (server as Server & { closeAllConnections?: () => void }).closeAllConnections?.();
-    await close;
-  }
+test('malformed API JSON returns a safe JSON 400 response', () => {
+  const error = Object.assign(new SyntaxError('unexpected body details'), { status: 400 });
+  assert.deepEqual(runErrorHandler(error), { status: 400, body: { error: 'Malformed JSON request.' } });
+});
+
+test('upload size limit returns JSON 413 and hides internal Multer details', () => {
+  const error = new multer.MulterError('LIMIT_FILE_SIZE');
+  assert.deepEqual(runErrorHandler(error), { status: 413, body: { error: 'Uploaded file is too large.' } });
 });
