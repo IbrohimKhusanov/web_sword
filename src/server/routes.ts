@@ -675,11 +675,7 @@ export function createApiRouter(): Router {
         console.error(
           `[auth] Missing or invalid environment variable: ${configResult.missingOrInvalidVar} (${configResult.reason})`
         );
-        res.status(503).json({
-          error: 'Серверная авторизация не настроена. Обратитесь к владельцу сайта.',
-          missingEnvVar: configResult.missingOrInvalidVar,
-          configReason: configResult.reason,
-        });
+        res.status(503).json({ error: 'Вход временно недоступен. Попробуйте позже.' });
         return;
       }
 
