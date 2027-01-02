@@ -10,14 +10,14 @@
 - `npm run build`: passed; Vite reports a non-blocking `__dirname` warning at `vite.config.ts:22`.
 - `npm audit --json`: not run successfully; npm exits with ENOLOCK because this project has `bun.lock`, not `package-lock.json`. The offline install result is not a substitute for a network-backed vulnerability scan.
 - PostgreSQL integration/API tests could not run: no local PostgreSQL client/server, Docker or Podman is available. The existing rules tests do not require a database.
-- A direct Zod check confirmed that booking input accepts `2028-02-31`, `2027-13-01`, and a distant future date `2099-01-01`.
+- A direct Zod check confirmed that booking input accepts `2028-02-31`, `2027-13-01`, and a distant future date `2099-01-01`. A new regression test initially failed on impossible dates; after the fix it passes for booking and schedule exceptions, leap years and invalid months.
 
 ## Confirmed findings
 
 | ID | Severity | Location | Reproduction / actual behavior | Expected behavior, impact and proposed fix |
 |---|---|---|---|---|
 | K1 | Critical (availability/data durability) | `src/server/upload.ts:7-9,38-45` | Vercel uploads are written under `/tmp/sword-uploads`. This filesystem is ephemeral and instance-local. Source inspection only; no deployed upload was attempted. | Persist uploaded product media in an object store and keep a local development adapter. Configure and document credentials; existing files need a separate migration plan. |
-| K2 | Critical (input correctness) | `src/shared/validation.ts:11,59,181` | Zod accepts impossible calendar dates such as `2028-02-31`; it only checks the string shape. The direct parse test above reproduced this. | Validate the actual calendar date, including leap years, before slot lookup/create/update. |
+| K2 | Critical (input correctness) — **fixed in this branch** | `src/shared/validation.ts` | Zod accepts impossible calendar dates such as `2028-02-31`; it only checks the string shape. The direct parse test above reproduced this. | Validate the actual calendar date, including leap years, before slot lookup/create/update. |
 | Y1 | High (booking integrity) | `src/server/routes.ts:1358-1488` | Admin booking PATCH accepts date/time strings and writes the rescheduled booking without checking the date format, past time, work schedule, breaks, exceptions or other availability. Source inspection; DB race behavior not exercised. | Apply shared schedule validation and transaction/slot-lock checks while excluding the booking’s own current reservation. |
 | Y2 | High (abuse resistance) | `src/server/rateLimit.ts:7-15`; `src/server/app.ts:12` | Rate limiting is a process-local Map, and the helper reads `X-Forwarded-For` directly. Limits can reset across serverless instances and a client-supplied header can affect identity. | Use framework-derived client identity under a documented proxy configuration and a shared store (Postgres/Redis) with expiry. Verify against the deployment topology. |
 | Y3 | High (booking policy) | `src/server/routes.ts` slot and booking endpoints; `src/shared/validation.ts:59` | Booking date schema has no maximum horizon; far-future dates pass schema validation. Slot results still depend on schedule data. | Add a configurable booking horizon and enforce it in slot listing and booking creation, with a documented admin control. |
@@ -34,10 +34,10 @@
 | O5 | Medium (state integrity) | `src/server/routes.ts:1082-1105,1390-1488` | Order/booking status is checked against the set of known values but not against allowed prior-to-next transitions. | Define and test explicit state transitions; return 409 for invalid transitions. Preserve existing business flow after documenting its valid transitions. |
 | O6 | Medium (browser hardening) | `src/server/app.ts` | Only a small set of headers is configured; CSP, frame protection and HSTS are absent, and Express `X-Powered-By` is not disabled in the inspected setup. | Set appropriate production headers and a CSP compatible with current assets/inline behavior; test before enforcing restrictive policies. |
 | O7 | Medium (transport security) | `src/db/index.ts` | TLS mode sets `rejectUnauthorized: false`, disabling certificate verification. No live DB connection was made. | Verify the Neon CA/TLS behavior and enable certificate validation with supported provider configuration. |
-| O8 | Medium (information disclosure) | `src/server/routes.ts:673-682` | Admin login response includes `missingEnvVar` and `configReason` details. | Return a generic user-facing error and log safe diagnostics server-side. |
+| O8 | Medium (information disclosure) — **fixed in this branch** | `src/server/routes.ts:673-682` | Admin login response includes `missingEnvVar` and `configReason` details. | Return a generic user-facing error and log safe diagnostics server-side. |
 | O9 | Medium (locale consistency) | locale/admin route and translation files | Public UI supports three locales; admin text includes a fixed English title and mixed translation coverage. Full screen-by-screen translation was not measured. | Define the admin locale policy and fill missing user-visible strings consistently. |
 | O10 | Medium (stale cart data) | cart/checkout client flows and order route | Server order creation recalculates prices, which is a good protection. The cart can still display stale client-saved names/prices/stock before submit. | Refresh current product facts from the server before checkout and show changed/unavailable items clearly. |
-| O11 | Medium (admin edit race) | `src/components/admin/CatalogTab.tsx:115-137` | Upload completion sets state using a captured `editingProd` object; edits made while the request is pending can be overwritten. | Use a functional state updater so the image update merges with the latest form state. |
+| O11 | Medium (admin edit race) — **fixed in this branch** | `src/components/admin/CatalogTab.tsx:115-137` | Upload completion sets state using a captured `editingProd` object; edits made while the request is pending can be overwritten. | Use a functional state updater so the image update merges with the latest form state. |
 | O12 | Medium (SEO/HTTP) | `src/context/StoreContext.tsx:119-164`; SPA route handling | Dynamic title, html lang and hreflang exist. Route-specific description/canonical/OG metadata was not found; SPA fallback does not provide a server-generated 404 status for unknown client routes. | Add localized route metadata and explicit not-found behavior/status without breaking Vercel routing. |
 | O13 | Medium (accessibility) | `src/components/CartDrawer.tsx`; `src/components/Layout.tsx` | Cart has dialog semantics and close button, but no Escape-to-close or focus trap/restoration. Navigation click handler always prevents default, including modifier-click. | Add keyboard dialog behavior and preserve native modified-link behavior. Verify keyboard/screen-reader flow. |
 | O14 | Medium (scale) | `src/server/routes.ts:208-259,889,1056,1336` | Public catalog and several admin lists load and filter unbounded result sets in application memory. | Add validated pagination and DB-side filtering/sorting with stable order. Preserve current default storefront behavior. |
@@ -55,3 +55,12 @@
 ## Not verified / limits
 
 No production credentials or real Telegram notifications were used. No database migration was applied. Vercel proxy behavior, Neon certificate chain, runtime rate-limit behavior across instances, concurrent booking races, deployed Core Web Vitals, and all browser/manual accessibility behavior require an isolated Preview or local PostgreSQL/browser environment.
+
+
+## Fixes completed on `fix/audit-findings`
+
+- **K2:** shared real-calendar-date validation now applies to booking and schedule exception input. Regression test passed after demonstrating the failure first.
+- **O8:** login errors expose only a generic temporary-unavailability message; safe configuration diagnostics remain in server logs.
+- **O11:** product image upload now uses a functional React state update and merges with the latest form state.
+
+Local TypeScript, the date regression test, all 12 existing rules tests, and the production build pass after these fixes. The build still shows the non-blocking Vite `__dirname` warning noted above.
