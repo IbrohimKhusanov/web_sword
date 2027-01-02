@@ -147,6 +147,8 @@ export interface UiDictionary {
     finderNote: string;
     finderNewNote: string;
     finderExperiencedNote: string;
+    sizeGuideTitle: string;
+    sizeGuideBody: string;
   };
   catalog: {
     title: string;
@@ -261,6 +263,8 @@ export interface UiDictionary {
     bookingNumberLabel: string;
     scheduledFor: string;
     slotConflictError: string;
+    previousStep: string;
+    nextStep: string;
   };
   pages: {
     deliveryTitle: string;
@@ -388,6 +392,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       finderNote: 'Подбор опирается на назначение и размер, указанные в карточках товаров. Проверьте характеристики модели перед заказом.',
       finderNewNote: 'Если вы только начинаете, сверьте длину полотна и посадку рукояти с менеджером перед покупкой.',
       finderExperiencedNote: 'Для точного выбора сравните длину полотна и параметры рукояти в карточках моделей.',
+      sizeGuideTitle: 'Сравните длину полотна',
+      sizeGuideBody: 'Шкала показывает дюймы. Нажмите размер, чтобы открыть соответствующие модели из каталога.',
     },
     catalog: {
       title: 'Каталог инструментов SWORD',
@@ -505,6 +511,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Номер записи',
       scheduledFor: 'Выбранное время (Asia/Tashkent)',
       slotConflictError: 'Это время только что заняли. Выберите другой свободный интервал.',
+      previousStep: 'Назад',
+      nextStep: 'Далее',
     },
     pages: {
       deliveryTitle: 'Доставка по Узбекистану и самовывоз',
@@ -630,6 +638,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       finderNote: 'Tanlov mahsulot kartasidagi vazifa va tig‘ o‘lchamiga asoslanadi. Buyurtmadan oldin model xususiyatlarini tekshiring.',
       finderNewNote: "Yangi boshlayotgan bo'lsangiz, xariddan oldin tig' uzunligi va dastak qulayligini menejer bilan aniqlashtiring.",
       finderExperiencedNote: "Aniq tanlov uchun modellardagi tig' uzunligi va dastak xususiyatlarini solishtiring.",
+      sizeGuideTitle: "Tig' uzunligini solishtiring",
+      sizeGuideBody: "Shkala dyuymda berilgan. O'lchamni bosing — katalogdagi mos modellar ochiladi.",
     },
     catalog: {
       title: 'SWORD asboblar katalogi',
@@ -747,6 +757,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Yozilish raqami',
       scheduledFor: 'Tanlangan vaqt (Asia/Tashkent)',
       slotConflictError: "Bu vaqt hozirgina band qilindi. Boshqa bo'sh vaqtni tanlang.",
+      previousStep: 'Orqaga',
+      nextStep: 'Keyingi',
     },
     pages: {
       deliveryTitle: "O'zbekiston bo'ylab yetkazib berish va olib ketish",
@@ -872,6 +884,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       finderNote: 'Recommendations use the purpose and blade size listed on each product. Review the model specifications before ordering.',
       finderNewNote: 'If you are new to the craft, ask the store to help confirm blade length and handle fit before ordering.',
       finderExperiencedNote: 'For a precise choice, compare blade length and handle details across the product cards.',
+      sizeGuideTitle: 'Compare blade lengths',
+      sizeGuideBody: 'The scale is in inches. Select a size to view matching models in the catalog.',
     },
     catalog: {
       title: 'SWORD Instrument Catalog',
@@ -989,6 +1003,8 @@ export const DICTIONARIES: Record<Locale, UiDictionary> = {
       bookingNumberLabel: 'Booking Number',
       scheduledFor: 'Scheduled time (Asia/Tashkent)',
       slotConflictError: 'This slot was just booked by someone else. Please pick another time.',
+      previousStep: 'Back',
+      nextStep: 'Continue',
     },
     pages: {
       deliveryTitle: 'Delivery Across Uzbekistan & Store Pickup',
