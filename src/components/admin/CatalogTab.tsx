@@ -184,6 +184,7 @@ export function CatalogTab({ onMutated }: { onMutated: () => void }) {
   };
 
   const handleDeleteProduct = async (id: number) => {
+    if (!window.confirm('Delete this product? This action cannot be undone.')) return;
     setError(null);
     try {
       await adminFetch(`/api/admin/products/${id}`, { method: 'DELETE' });
