@@ -175,6 +175,26 @@ export const workScheduleItemSchema = z.object({
   breakStart: z.string().regex(timeRegex).nullable(),
   breakEnd: z.string().regex(timeRegex).nullable(),
   isDemo: z.boolean().optional().default(false),
+}).superRefine((schedule, ctx) => {
+  if (!schedule.isWorking) return;
+
+  const start = timeToMinutes(schedule.startTime);
+  const end = timeToMinutes(schedule.endTime);
+  if (start >= end) {
+    ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'End time must be after start time.' });
+  }
+
+  if ((schedule.breakStart === null) !== (schedule.breakEnd === null)) {
+    ctx.addIssue({ code: 'custom', path: ['breakEnd'], message: 'Break start and end must both be set or both be empty.' });
+    return;
+  }
+  if (schedule.breakStart !== null && schedule.breakEnd !== null) {
+    const breakStart = timeToMinutes(schedule.breakStart);
+    const breakEnd = timeToMinutes(schedule.breakEnd);
+    if (breakStart >= breakEnd || breakStart < start || breakEnd > end) {
+      ctx.addIssue({ code: 'custom', path: ['breakEnd'], message: 'Break must be ordered and fit within working hours.' });
+    }
+  }
 });
 
 export const scheduleExceptionCreateSchema = z.object({
@@ -183,6 +203,23 @@ export const scheduleExceptionCreateSchema = z.object({
   startTime: z.string().regex(timeRegex).nullable().optional(),
   endTime: z.string().regex(timeRegex).nullable().optional(),
   reason: z.string().trim().max(300).optional().default(''),
+}).superRefine((exception, ctx) => {
+  const hasStart = typeof exception.startTime === 'string';
+  const hasEnd = typeof exception.endTime === 'string';
+  if (exception.isClosedAllDay) {
+    if (hasStart || hasEnd) {
+      ctx.addIssue({ code: 'custom', path: ['startTime'], message: 'Closed all-day exceptions cannot include working hours.' });
+    }
+    return;
+  }
+
+  if (!hasStart || !hasEnd) {
+    ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'An open exception requires both start and end times.' });
+    return;
+  }
+  if (timeToMinutes(exception.startTime as string) >= timeToMinutes(exception.endTime as string)) {
+    ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'End time must be after start time.' });
+  }
 });
 
 export const storeSettingsSchema = z.object({
