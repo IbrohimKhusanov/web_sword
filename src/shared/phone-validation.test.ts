@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBookingSchema, createOrderSchema } from './validation';
+import { createBookingSchema, createOrderSchema, formatPhoneForInput } from './validation';
+
+test('phone input mask formats Uzbekistan numbers and preserves international country codes', () => {
+  assert.equal(formatPhoneForInput('901234567'), '+998 90 123 45 67');
+  assert.equal(formatPhoneForInput('998 (90) 123-45-67'), '+998 90 123 45 67');
+  assert.equal(formatPhoneForInput('+441234567890'), '+441234567890');
+  assert.equal(formatPhoneForInput(''), '');
+});
 
 test('order and booking phones normalize to E.164 and reject short numbers', () => {
   const order = {
