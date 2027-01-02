@@ -1,9 +1,127 @@
-import { ArrowRight } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, Scissors } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { pickLocalizedField } from '../shared/i18n';
 import { formatUzs } from '../shared/validation';
 import { MediaImage } from '../components/MediaImage';
 import { ProductCard } from '../components/ProductCard';
+import type { PublicProduct } from '../types/store';
+
+type ShearFinderPurpose = 'cutting' | 'thinning';
+type ShearFinderExperience = 'new' | 'experienced';
+type ShearFinderHand = 'small' | 'medium' | 'large';
+
+function ShearFinder() {
+  const { t, locale } = useStore();
+  const [purpose, setPurpose] = useState<ShearFinderPurpose>('cutting');
+  const [experience, setExperience] = useState<ShearFinderExperience>('experienced');
+  const [hand, setHand] = useState<ShearFinderHand>('medium');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [matches, setMatches] = useState<PublicProduct[] | null>(null);
+
+  const findMatches = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoading(true);
+    setError('');
+    setMatches(null);
+    try {
+      const params = new URLSearchParams({ locale, purpose, inStock: 'true' });
+      const response = await fetch(`/api/public/products?${params.toString()}`);
+      if (!response.ok) throw new Error('catalog');
+      const data = (await response.json()) as { items: PublicProduct[] };
+      const [minSize, maxSize] = {
+        small: [5, 5.5],
+        medium: [5.5, 6],
+        large: [6, 7],
+      }[hand];
+      const sized = data.items
+        .map((product) => ({ product, size: Number.parseFloat(product.bladeSizeInches) }))
+        .filter(({ size }) => Number.isFinite(size));
+      const inRange = sized.filter(({ size }) => size >= minSize && size <= maxSize);
+      const center = (minSize + maxSize) / 2;
+      const ranked = (inRange.length > 0 ? inRange : sized).sort(
+        (a, b) => Math.abs(a.size - center) - Math.abs(b.size - center)
+      );
+      setMatches(ranked.slice(0, 3).map(({ product }) => product));
+    } catch {
+      setError(t.home.finderError);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-18" aria-labelledby="shear-finder-title">
+      <div className="grid gap-8 overflow-hidden border border-[#D7DCE2] bg-white p-5 shadow-[var(--sword-shadow-card)] sm:p-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12 lg:p-10">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 text-[#2B5C8A]">
+            <Scissors className="h-4 w-4" aria-hidden="true" />
+            <span className="sword-kicker">SWORD / FIT GUIDE</span>
+          </div>
+          <h2 id="shear-finder-title" className="text-2xl font-bold tracking-tight text-[#10151C] sm:text-3xl">
+            {t.home.finderTitle}
+          </h2>
+          <p className="max-w-xl text-sm leading-relaxed text-[#4A5663]">{t.home.finderBody}</p>
+        </div>
+
+        <form onSubmit={findMatches} className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="finder-purpose" className="mb-1.5 block text-xs font-semibold text-[#10151C]">
+              {t.home.finderWorkLabel}
+            </label>
+            <select id="finder-purpose" value={purpose} onChange={(event) => setPurpose(event.target.value as ShearFinderPurpose)} className="sword-field min-h-12 w-full px-3 text-sm">
+              <option value="cutting">{t.home.finderStraight}</option>
+              <option value="thinning">{t.home.finderThinning}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="finder-experience" className="mb-1.5 block text-xs font-semibold text-[#10151C]">
+              {t.home.finderExperienceLabel}
+            </label>
+            <select id="finder-experience" value={experience} onChange={(event) => setExperience(event.target.value as ShearFinderExperience)} className="sword-field min-h-12 w-full px-3 text-sm">
+              <option value="new">{t.home.finderNew}</option>
+              <option value="experienced">{t.home.finderExperienced}</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="finder-hand" className="mb-1.5 block text-xs font-semibold text-[#10151C]">
+              {t.home.finderHandLabel}
+            </label>
+            <select id="finder-hand" value={hand} onChange={(event) => setHand(event.target.value as ShearFinderHand)} className="sword-field min-h-12 w-full px-3 text-sm">
+              <option value="small">{t.home.finderSmall}</option>
+              <option value="medium">{t.home.finderMedium}</option>
+              <option value="large">{t.home.finderLarge}</option>
+            </select>
+          </div>
+          <div className="flex items-end">
+            <button type="submit" disabled={loading} className="sword-button-primary sword-cut-edge min-h-12 w-full rounded-none px-4">
+              {loading ? t.home.finderLoading : t.home.finderSubmit}
+              {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+        </form>
+
+        {(matches !== null || error) && (
+          <div className="lg:col-span-2" aria-live="polite">
+            {error ? <p role="alert" className="text-sm font-medium text-[#8F2428]">{error}</p> : null}
+            {matches?.length === 0 ? <p className="text-sm text-[#4A5663]">{t.home.finderEmpty}</p> : null}
+            {matches && matches.length > 0 && (
+              <div className="space-y-4">
+                <p className="text-sm leading-relaxed text-[#4A5663]">
+                  {t.home.finderNote} {experience === 'new' ? t.home.finderNewNote : t.home.finderExperiencedNote}
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {matches.map((product) => <ProductCard key={product.id} product={product} />)}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function getCategoryImage(slug: string): string {
   if (slug.includes('cutting')) {
@@ -86,9 +204,8 @@ export function HomePage() {
   };
 
   return (
-    <div className="bg-[#F3F1EC] text-[#111214]">
-      {/* 1. Fullscreen Dark Steel Hero */}
-      <section className="relative isolate overflow-hidden border-b border-[#303238] bg-[#08090A] text-[#F3F1EC]">
+    <div className="bg-[#F5F2EB] text-[#10151C]">
+      <section className="relative isolate overflow-hidden border-b border-[#D7DCE2] bg-white text-[#10151C]">
         {/* Subtle blade-edge diagonal architectural vector lines */}
         <svg
           aria-hidden="true"
@@ -101,7 +218,7 @@ export function HomePage() {
             y1="0"
             x2="420"
             y2="800"
-            stroke="#272A30"
+            stroke="#A9B4C0"
             strokeWidth="1"
           />
           <line
@@ -109,25 +226,25 @@ export function HomePage() {
             y1="0"
             x2="920"
             y2="800"
-            stroke="#A98956"
-            strokeOpacity="0.35"
+            stroke="#2B5C8A"
+            strokeOpacity="0.24"
             strokeWidth="1"
           />
         </svg>
 
-        <div className="relative mx-auto flex min-h-[calc(100svh-4.25rem)] max-w-[1280px] items-center px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+        <div className="relative mx-auto flex min-h-[min(760px,calc(100svh-4.25rem))] max-w-[1280px] items-center px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
           <div className="grid w-full grid-cols-1 items-center gap-9 lg:grid-cols-12 lg:gap-12">
             <div className="space-y-6 sword-enter lg:col-span-6 lg:space-y-7">
-              <div className="inline-flex items-center gap-3 text-[#C3A674]">
-                <span className="h-px w-8 bg-[#A98956]" aria-hidden="true" />
+              <div className="inline-flex items-center gap-3 text-[#2B5C8A]">
+                <span className="h-px w-8 bg-[#F26A1B]" aria-hidden="true" />
                 <span className="sword-kicker">{t.home.eyebrow}</span>
               </div>
 
-              <h1 className="max-w-xl text-[clamp(2.5rem,5.4vw,5.25rem)] font-extrabold leading-[1.01] tracking-[-0.045em] text-white">
+              <h1 className="max-w-xl text-[clamp(2.5rem,5.4vw,5.25rem)] font-extrabold leading-[1.01] tracking-[-0.045em] text-[#10151C]">
                 {t.home.heroTitle}
               </h1>
 
-              <p className="max-w-lg text-base leading-relaxed text-[#C1C4C9] sm:text-lg">
+              <p className="max-w-lg text-base leading-relaxed text-[#4A5663] sm:text-lg">
                 {t.home.heroSubtitle}
               </p>
 
@@ -151,7 +268,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[22px] border border-[#373A40] bg-[#111214] shadow-[var(--sword-shadow-card)] lg:aspect-[5/4]">
+              <div className="sword-cut-edge relative aspect-[4/3] overflow-hidden border border-[#D7DCE2] bg-[#E9EDF1] shadow-[var(--sword-shadow-card)] lg:aspect-[5/4]">
                 <MediaImage
                   src="/assets/aistudio/IMG_0080_9106cbf1.JPG"
                   alt={t.home.heroTitle}
@@ -161,11 +278,11 @@ export function HomePage() {
                 {/* Subtle measured edge vignette for contrast and blade motif */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#08090A]/60 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#10151C]/20 via-transparent to-transparent"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 right-0 w-24 h-24 border-t border-[#A98956]/40 origin-bottom-right -rotate-45 translate-x-12 translate-y-12"
+                  className="pointer-events-none absolute bottom-0 right-0 w-24 h-24 border-t border-[#F26A1B]/60 origin-bottom-right -rotate-45 translate-x-12 translate-y-12"
                 />
               </div>
             </div>
@@ -173,9 +290,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Confirmed Advantages Strip */}
-      <section className="border-b border-[#303238] bg-[#111214] text-[#F3F1EC]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-[#25282E]">
+      <section className="border-b border-[#D7DCE2] bg-[#F5F2EB] text-[#10151C]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-[#D7DCE2]">
           {[
             { num: '01', text: t.home.advantage1Title },
             { num: '02', text: t.home.advantage2Title },
@@ -188,8 +304,8 @@ export function HomePage() {
                 idx < 3 ? 'lg:pr-7' : ''
               }`}
             >
-              <span className="font-mono text-xs text-[#A98956] shrink-0">{item.num}</span>
-              <span className="text-sm font-medium text-[#F3F1EC] leading-snug">{item.text}</span>
+              <span className="font-mono text-xs text-[#2B5C8A] shrink-0">{item.num}</span>
+              <span className="text-sm font-medium text-[#10151C] leading-snug">{item.text}</span>
             </div>
           ))}
         </div>
@@ -274,6 +390,8 @@ export function HomePage() {
           </div>
         </section>
       )}
+
+      <ShearFinder />
 
       {/* 4. Bestsellers Grid (real products from DB) */}
       <section className="mx-auto max-w-[1280px] space-y-8 px-4 pb-16 sm:px-6 sm:pb-20">
