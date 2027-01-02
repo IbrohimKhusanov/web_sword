@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import multer from 'multer';
 import { fileTypeFromBuffer } from 'file-type';
+import { put } from '@vercel/blob';
 
 export const UPLOADS_DIR = process.env.VERCEL
   ? path.resolve('/tmp', 'sword-uploads')
@@ -38,6 +39,24 @@ export async function saveValidatedUploadedImage(buffer: Buffer): Promise<{
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
   const ext = ALLOWED_MIME_EXT[detected.mime];
   const fileName = `sword_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${ext}`;
+
+  if (process.env.VERCEL) {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      throw new Error('BLOB_READ_WRITE_TOKEN is required for persistent Vercel uploads.');
+    }
+
+    const blob = await put(`uploads/${fileName}`, buffer, {
+      access: 'public',
+      contentType: detected.mime,
+      addRandomSuffix: false,
+    });
+    return {
+      url: blob.url,
+      mime: detected.mime,
+      sizeBytes: buffer.length,
+    };
+  }
+
   const fullPath = path.join(UPLOADS_DIR, fileName);
 
   await fs.writeFile(fullPath, buffer);
